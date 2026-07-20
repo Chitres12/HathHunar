@@ -486,4 +486,352 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.appendChild(waLink);
   };
   createWhatsAppButton();
+
+  // 12. Admin Dashboard & Business Management System Logic
+  const adminLoginSection = document.getElementById('admin-login-section');
+  const adminDashboardSection = document.getElementById('admin-dashboard-section');
+  const adminLoginForm = document.getElementById('admin-login-form');
+  const loginErrorMsg = document.getElementById('login-error-msg');
+  const adminLogoutBtn = document.getElementById('admin-logout-btn');
+
+  // Business Management Elements
+  const bizFormModal = document.getElementById('biz-form-modal');
+  const bizRegForm = document.getElementById('business-registration-form');
+  const btnOpenAddModal = document.getElementById('btn-open-add-modal');
+  const btnCloseForm = document.getElementById('btn-close-form');
+  const btnCancelBiz = document.getElementById('btn-cancel-biz');
+  const formModalTitle = document.getElementById('form-modal-title');
+  const editingBizId = document.getElementById('editing-biz-id');
+
+  const bizTableBody = document.getElementById('biz-table-body');
+  const noBizFound = document.getElementById('no-biz-found');
+  const metricTotalBiz = document.getElementById('metric-total-biz');
+  const adminSearchInput = document.getElementById('admin-search-input');
+  const adminFilterCategory = document.getElementById('admin-filter-category');
+  const btnExportCsv = document.getElementById('btn-export-csv');
+
+  // Initial Sample Businesses Dataset (Loaded if localStorage is empty)
+  const initialBusinesses = [
+    {
+      id: 'biz_101',
+      name: 'Sangam Craft & Handlooms',
+      owner: 'Rajesh Kumar Gupta',
+      type: 'Hand made item',
+      email: 'sangam.crafts@gmail.com',
+      phone: '+91 98390 12345',
+      address: 'Shop 14, Katra Market, Prayagraj, UP'
+    },
+    {
+      id: 'biz_102',
+      name: 'Prayagraj Motors & Repair',
+      owner: 'Amitabh Sharma',
+      type: 'Moter Machanic',
+      email: 'prayag.motors@yahoo.com',
+      phone: '+91 94152 67890',
+      address: 'Plot 45, GT Road, Naini, Prayagraj, UP'
+    },
+    {
+      id: 'biz_103',
+      name: 'Ganga Travels & Cab Services',
+      owner: 'Virendra Singh',
+      type: 'Rental/Hire Vehicle',
+      email: 'ganga.cabs@gmail.com',
+      phone: '+91 87072 99881',
+      address: 'Civil Lines Bus Stand, Prayagraj, UP'
+    }
+  ];
+
+  // Helper: Get Businesses from LocalStorage
+  const getStoredBusinesses = () => {
+    const data = localStorage.getItem('hathhunar_businesses');
+    if (!data) {
+      localStorage.setItem('hathhunar_businesses', JSON.stringify(initialBusinesses));
+      return initialBusinesses;
+    }
+    try {
+      return JSON.parse(data);
+    } catch (e) {
+      return initialBusinesses;
+    }
+  };
+
+  // Helper: Save Businesses to LocalStorage
+  const saveBusinesses = (businesses) => {
+    localStorage.setItem('hathhunar_businesses', JSON.stringify(businesses));
+  };
+
+  // Admin Auth Status Check
+  const checkAdminAuth = () => {
+    if (!adminLoginSection || !adminDashboardSection) return;
+    const isLoggedIn = sessionStorage.getItem('hathhunar_admin_logged_in') === 'true';
+
+    if (isLoggedIn) {
+      adminLoginSection.style.display = 'none';
+      adminDashboardSection.style.display = 'block';
+      renderBusinessTable();
+    } else {
+      adminLoginSection.style.display = 'block';
+      adminDashboardSection.style.display = 'none';
+    }
+  };
+
+  // Admin Login Event Listener
+  if (adminLoginForm) {
+    adminLoginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const adminId = document.getElementById('admin-id').value.trim();
+      const adminPass = document.getElementById('admin-pass').value.trim();
+
+      // Check Default Credentials (admin / admin123)
+      if (adminId.toLowerCase() === 'admin' && adminPass === 'admin123') {
+        sessionStorage.setItem('hathhunar_admin_logged_in', 'true');
+        loginErrorMsg.style.display = 'none';
+        adminLoginForm.reset();
+        checkAdminAuth();
+      } else {
+        loginErrorMsg.style.display = 'block';
+      }
+    });
+  }
+
+  // Admin Logout Event Listener
+  if (adminLogoutBtn) {
+    adminLogoutBtn.addEventListener('click', () => {
+      sessionStorage.removeItem('hathhunar_admin_logged_in');
+      checkAdminAuth();
+    });
+  }
+
+  // Render Business Table
+  const renderBusinessTable = () => {
+    if (!bizTableBody) return;
+    const businesses = getStoredBusinesses();
+    const searchTerm = adminSearchInput ? adminSearchInput.value.toLowerCase().trim() : '';
+    const selectedCategory = adminFilterCategory ? adminFilterCategory.value : 'ALL';
+
+    // Filter Businesses
+    const filtered = businesses.filter(b => {
+      const matchesSearch = b.name.toLowerCase().includes(searchTerm) ||
+                            b.owner.toLowerCase().includes(searchTerm) ||
+                            b.address.toLowerCase().includes(searchTerm) ||
+                            b.phone.toLowerCase().includes(searchTerm);
+      const matchesCategory = selectedCategory === 'ALL' || b.type === selectedCategory;
+      return matchesSearch && matchesCategory;
+    });
+
+    // Update Metrics
+    if (metricTotalBiz) {
+      metricTotalBiz.textContent = businesses.length;
+    }
+
+    // Render Table Rows
+    bizTableBody.innerHTML = '';
+
+    if (filtered.length === 0) {
+      if (noBizFound) noBizFound.style.display = 'block';
+      return;
+    }
+
+    if (noBizFound) noBizFound.style.display = 'none';
+
+    filtered.forEach((biz, idx) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="padding: 16px 20px; color: var(--text-muted); font-weight: 600;">${idx + 1}</td>
+        <td style="padding: 16px 20px;">
+          <div style="font-weight: 600; color: #fff; font-size: 0.98rem;">${escapeHtml(biz.name)}</div>
+          <div style="font-size: 0.82rem; color: var(--text-secondary);">Owner: ${escapeHtml(biz.owner)}</div>
+        </td>
+        <td style="padding: 16px 20px;">
+          <span class="biz-cat-badge">
+            <i data-lucide="tag" style="width: 12px; height: 12px;"></i>
+            ${escapeHtml(biz.type)}
+          </span>
+        </td>
+        <td style="padding: 16px 20px;">
+          <div style="font-size: 0.88rem; color: #fff;">${escapeHtml(biz.phone)}</div>
+          <div style="font-size: 0.8rem; color: var(--text-secondary);">${escapeHtml(biz.email)}</div>
+        </td>
+        <td style="padding: 16px 20px; font-size: 0.85rem; color: var(--text-secondary); max-width: 250px;">
+          ${escapeHtml(biz.address)}
+        </td>
+        <td style="padding: 16px 20px; text-align: right;">
+          <div style="display: flex; gap: 8px; justify-content: flex-end;">
+            <button class="action-btn edit" data-id="${biz.id}" title="Edit Business">
+              <i data-lucide="edit-3" style="width: 15px; height: 15px;"></i> Edit
+            </button>
+            <button class="action-btn delete" data-id="${biz.id}" title="Delete Business">
+              <i data-lucide="trash-2" style="width: 15px; height: 15px;"></i> Delete
+            </button>
+          </div>
+        </td>
+      `;
+      bizTableBody.appendChild(tr);
+    });
+
+    if (typeof lucide !== 'undefined') {
+      lucide.createIcons();
+    }
+
+    // Attach Event Listeners to Edit and Delete buttons
+    document.querySelectorAll('.action-btn.edit').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-id');
+        openEditModal(id);
+      });
+    });
+
+    document.querySelectorAll('.action-btn.delete').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-id');
+        deleteBusiness(id);
+      });
+    });
+  };
+
+  // Escape HTML helper
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>"']/g, function(m) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
+    });
+  }
+
+  // Open Registration Modal for Adding
+  if (btnOpenAddModal) {
+    btnOpenAddModal.addEventListener('click', () => {
+      if (bizRegForm) bizRegForm.reset();
+      if (editingBizId) editingBizId.value = '';
+      if (formModalTitle) formModalTitle.innerHTML = `<i data-lucide="store" style="width: 22px; height: 22px;"></i> Register New Shop / Business`;
+      if (bizFormModal) bizFormModal.style.display = 'block';
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    });
+  }
+
+  // Open Registration Modal for Editing
+  const openEditModal = (id) => {
+    const businesses = getStoredBusinesses();
+    const target = businesses.find(b => b.id === id);
+    if (!target) return;
+
+    document.getElementById('biz-name').value = target.name;
+    document.getElementById('biz-owner').value = target.owner;
+    document.getElementById('biz-type').value = target.type;
+    document.getElementById('biz-email').value = target.email;
+    document.getElementById('biz-phone').value = target.phone;
+    document.getElementById('biz-address').value = target.address;
+    if (editingBizId) editingBizId.value = target.id;
+
+    if (formModalTitle) formModalTitle.innerHTML = `<i data-lucide="edit" style="width: 22px; height: 22px;"></i> Edit Business Listing`;
+    if (bizFormModal) bizFormModal.style.display = 'block';
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+  };
+
+  // Close Registration Modal
+  const closeBizModal = () => {
+    if (bizFormModal) bizFormModal.style.display = 'none';
+    if (bizRegForm) bizRegForm.reset();
+    if (editingBizId) editingBizId.value = '';
+  };
+
+  if (btnCloseForm) btnCloseForm.addEventListener('click', closeBizModal);
+  if (btnCancelBiz) btnCancelBiz.addEventListener('click', closeBizModal);
+
+  // Submit Business Form (Create or Update)
+  if (bizRegForm) {
+    bizRegForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById('biz-name').value.trim();
+      const owner = document.getElementById('biz-owner').value.trim();
+      const type = document.getElementById('biz-type').value;
+      const email = document.getElementById('biz-email').value.trim();
+      const phone = document.getElementById('biz-phone').value.trim();
+      const address = document.getElementById('biz-address').value.trim();
+      const editId = editingBizId ? editingBizId.value : '';
+
+      if (!name || !owner || !type || !email || !phone || !address) {
+        alert('Please fill out all required fields.');
+        return;
+      }
+
+      let businesses = getStoredBusinesses();
+
+      if (editId) {
+        // Update existing record
+        businesses = businesses.map(b => {
+          if (b.id === editId) {
+            return { ...b, name, owner, type, email, phone, address };
+          }
+          return b;
+        });
+      } else {
+        // Create new record
+        const newBiz = {
+          id: 'biz_' + Date.now(),
+          name, owner, type, email, phone, address
+        };
+        businesses.unshift(newBiz);
+      }
+
+      saveBusinesses(businesses);
+      closeBizModal();
+      renderBusinessTable();
+    });
+  }
+
+  // Delete Business Record
+  const deleteBusiness = (id) => {
+    if (confirm('Are you sure you want to remove this business from the HathHunar Directory?')) {
+      let businesses = getStoredBusinesses();
+      businesses = businesses.filter(b => b.id !== id);
+      saveBusinesses(businesses);
+      renderBusinessTable();
+    }
+  };
+
+  // Search & Category Filter Listeners
+  if (adminSearchInput) {
+    adminSearchInput.addEventListener('input', renderBusinessTable);
+  }
+  if (adminFilterCategory) {
+    adminFilterCategory.addEventListener('change', renderBusinessTable);
+  }
+
+  // Export CSV Data
+  if (btnExportCsv) {
+    btnExportCsv.addEventListener('click', () => {
+      const businesses = getStoredBusinesses();
+      if (businesses.length === 0) {
+        alert('No business listings to export.');
+        return;
+      }
+
+      let csvContent = "data:text/csv;charset=utf-8,ID,Business Name,Owner Name,Business Type,Email,Phone,Address\n";
+      businesses.forEach(b => {
+        const row = [
+          `"${b.id}"`,
+          `"${b.name.replace(/"/g, '""')}"`,
+          `"${b.owner.replace(/"/g, '""')}"`,
+          `"${b.type.replace(/"/g, '""')}"`,
+          `"${b.email.replace(/"/g, '""')}"`,
+          `"${b.phone.replace(/"/g, '""')}"`,
+          `"${b.address.replace(/"/g, '""')}"`
+        ].join(",");
+        csvContent += row + "\n";
+      });
+
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `hathhunar_business_directory_${Date.now()}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    });
+  }
+
+  // Run Auth Check on page load
+  checkAdminAuth();
 });
+
