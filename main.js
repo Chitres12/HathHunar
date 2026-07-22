@@ -872,7 +872,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Run Auth Check on page load
   checkAdminAuth();
 
-  // 13. User Session & Navigation Status Handler
+  // 13. User Session & Mandatory Auth Gate
   const getUserSession = () => {
     try {
       const data = localStorage.getItem('hathhunar_user');
@@ -881,6 +881,19 @@ document.addEventListener('DOMContentLoaded', () => {
       return null;
     }
   };
+
+  const checkMandatoryAuth = () => {
+    const currentPath = window.location.pathname.toLowerCase();
+    const isLoginPage = currentPath.includes('login.html');
+    if (!isLoginPage) {
+      const user = getUserSession();
+      if (!user || !user.email) {
+        window.location.href = 'login.html';
+      }
+    }
+  };
+
+  checkMandatoryAuth();
 
   const renderNavbarUserStatus = () => {
     const navMenu = document.getElementById('nav-menu');
