@@ -1471,15 +1471,23 @@ textarea.form-input {
     object-fit: contain;
     background: #000;
   }
-  /* Full-width Feed Cards on Mobile (Instagram / Facebook Style) */
+  /* Full-width Feed Cards on Mobile (Instagram / Facebook Style - 0 Left Gap Fix) */
+  .feed-section .container {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
   #social-feed-container {
     padding: 0 !important;
-    gap: 24px;
-    width: 100vw;
-    margin-left: calc(-50vw + 50%);
-    margin-right: calc(-50vw + 50%);
+    margin: 0 !important;
+    gap: 20px;
+    width: 100% !important;
+    max-width: 100% !important;
   }
   .social-feed-card {
+    width: 100% !important;
+    margin: 0 !important;
     border-radius: 0 !important;
     border-left: none !important;
     border-right: none !important;
@@ -1500,9 +1508,34 @@ textarea.form-input {
     object-fit: contain;
   }
   .feed-section {
-    padding-top: 30px !important;
+    padding-top: 0px !important;
     padding-bottom: 50px !important;
   }
+}
+
+/* Instagram Collapsible Comments Styling */
+.view-more-comments-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 0 8px 0;
+  display: inline-block;
+  transition: color 0.2s ease;
+}
+
+.view-more-comments-btn:hover {
+  color: var(--primary);
+}
+
+.hidden-comments {
+  display: none;
+}
+
+.hidden-comments.expanded {
+  display: block;
 }
 
 @media (max-width: 480px) {

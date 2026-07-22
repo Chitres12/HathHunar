@@ -43,6 +43,16 @@ app.use('/api', async (req, res, next) => {
   next();
 });
 
+// Define User Schema & Model
+const userSchema = new mongoose.Schema({
+  name: { type: String, required: true, trim: true },
+  email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+  password: { type: String, required: true },
+  createdAt: { type: Date, default: Date.now }
+});
+
+const User = mongoose.models.User || mongoose.model('User', userSchema);
+
 // Define Post Schema & Model
 const commentSchema = new mongoose.Schema({
   author: { type: String, default: 'Community Member' },
@@ -55,22 +65,88 @@ const postSchema = new mongoose.Schema({
   caption: { type: String, default: '', trim: true },
   imageUrl: { type: String, required: true },
   likes: { type: Number, default: 0 },
+  likedBy: [{ type: String }], // Array of user emails who liked this post
   comments: [commentSchema],
   createdAt: { type: Date, default: Date.now, expires: 259200 } // Auto-deletes from MongoDB Atlas after 3 days (259200 seconds)
 });
 
 const Post = mongoose.models.Post || mongoose.model('Post', postSchema);
 
-// API Routes
+// --- AUTH API ROUTES ---
 
-// 1. GET /api/posts - Fetch all active feed posts created within the last 3 days
+// 1. POST /api/auth/signup - User Registration
+app.post('/api/auth/signup', async (req, res) => {
+  try {
+    const { name, email, password } = req.body;
+
+    if (!name || !email || !password) {
+      return res.status(400).json({ success: false, error: 'Name, email, and password are required.' });
+    }
+
+    const normalizedEmail = email.toLowerCase().trim();
+    const existingUser = await User.findOne({ email: normalizedEmail });
+    if (existingUser) {
+      return res.status(400).json({ success: false, error: 'An account with this email already exists.' });
+    }
+
+    const newUser = new User({
+      name: name.trim(),
+      email: normalizedEmail,
+      password // Simple string storage for agency platform user credentials
+    });
+
+    const savedUser = await newUser.save();
+
+    res.status(201).json({
+      success: true,
+      user: { id: savedUser._id, name: savedUser.name, email: savedUser.email }
+    });
+  } catch (error) {
+    console.error('Signup error:', error);
+    res.status(500).json({ success: false, error: 'Failed to create account.' });
+  }
+});
+
+// 2. POST /api/auth/login - User Authentication
+app.post('/api/auth/login', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({ success: false, error: 'Email and password are required.' });
+    }
+
+    const normalizedEmail = email.toLowerCase().trim();
+    const user = await User.findOne({ email: normalizedEmail });
+
+    if (!user || user.password !== password) {
+      return res.status(401).json({ success: false, error: 'Invalid email or password.' });
+    }
+
+    res.json({
+      success: true,
+      user: { id: user._id, name: user.name, email: user.email }
+    });
+  } catch (error) {
+    console.error('Login error:', error);
+    res.status(500).json({ success: false, error: 'Authentication failed.' });
+  }
+});
+
+// --- POST API ROUTES ---
+
+// 3. GET /api/posts - Fetch all active feed posts created within the last 3 days, ordered by Likes count
 app.get('/api/posts', async (req, res) => {
   try {
     const threeDaysAgo = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000);
     // Purge any post older than 3 days
     await Post.deleteMany({ createdAt: { $lt: threeDaysAgo } });
 
-    const posts = await Post.find({ createdAt: { $gte: threeDaysAgo } }).sort({ createdAt: -1 }).exec();
+    // Order posts primarily by likes descending (most liked first), then by newest
+    const posts = await Post.find({ createdAt: { $gte: threeDaysAgo } })
+      .sort({ likes: -1, createdAt: -1 })
+      .exec();
+
     res.json({ success: true, count: posts.length, data: posts });
   } catch (error) {
     console.error('Error fetching posts:', error);
@@ -78,7 +154,7 @@ app.get('/api/posts', async (req, res) => {
   }
 });
 
-// 2. POST /api/posts - Upload new post to MongoDB Atlas
+// 4. POST /api/posts - Upload new post to MongoDB Atlas
 app.post('/api/posts', async (req, res) => {
   try {
     const { company, caption, imageUrl } = req.body;
@@ -95,6 +171,7 @@ app.post('/api/posts', async (req, res) => {
       caption: caption || '',
       imageUrl,
       likes: 0,
+      likedBy: [],
       comments: []
     });
 
@@ -106,27 +183,51 @@ app.post('/api/posts', async (req, res) => {
   }
 });
 
-// 3. POST /api/posts/:id/like - Like or toggle like on post
+// 5. POST /api/posts/:id/like - Single-Like Toggle per User (Like / Dislike)
 app.post('/api/posts/:id/like', async (req, res) => {
   try {
     const { id } = req.params;
-    const post = await Post.findById(id);
+    const { userEmail } = req.body;
 
-    if (!post) {
-      return res.status(404).json({ success: false, error: 'Post not found' });
+    if (!userEmail) {
+      return res.status(401).json({ success: false, error: 'Please log in to like posts.' });
     }
 
-    post.likes += 1;
+    const post = await Post.findById(id);
+    if (!post) {
+      return res.status(404).json({ success: false, error: 'Post not found.' });
+    }
+
+    if (!post.likedBy) post.likedBy = [];
+
+    const normalizedEmail = userEmail.toLowerCase().trim();
+    const hasLiked = post.likedBy.includes(normalizedEmail);
+
+    if (hasLiked) {
+      // User already liked this post -> Unlike (Dislike)
+      post.likedBy = post.likedBy.filter(email => email !== normalizedEmail);
+      post.likes = Math.max(0, post.likes - 1);
+    } else {
+      // User has not liked this post -> Add Like
+      post.likedBy.push(normalizedEmail);
+      post.likes += 1;
+    }
+
     await post.save();
 
-    res.json({ success: true, likes: post.likes, data: post });
+    res.json({
+      success: true,
+      likes: post.likes,
+      liked: !hasLiked,
+      data: post
+    });
   } catch (error) {
     console.error('Error updating likes:', error);
     res.status(500).json({ success: false, error: 'Failed to update like' });
   }
 });
 
-// 4. POST /api/posts/:id/comment - Add comment to post
+// 6. POST /api/posts/:id/comment - Add comment to post
 app.post('/api/posts/:id/comment', async (req, res) => {
   try {
     const { id } = req.params;
@@ -142,7 +243,7 @@ app.post('/api/posts/:id/comment', async (req, res) => {
     }
 
     const newComment = {
-      author: author && author.trim() ? author.trim() : 'HathHunar Visitor',
+      author: author && author.trim() ? author.trim() : 'HathHunar Member',
       text: text.trim(),
       createdAt: new Date()
     };
@@ -157,7 +258,7 @@ app.post('/api/posts/:id/comment', async (req, res) => {
   }
 });
 
-// 5. DELETE /api/posts/:id - Optional endpoint to remove a post
+// 7. DELETE /api/posts/:id - Optional endpoint to remove a post
 app.delete('/api/posts/:id', async (req, res) => {
   try {
     const { id } = req.params;

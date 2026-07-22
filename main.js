@@ -872,7 +872,50 @@ document.addEventListener('DOMContentLoaded', () => {
   // Run Auth Check on page load
   checkAdminAuth();
 
-  // 13. MongoDB Atlas Social Feed Loader (Instagram & Facebook Style)
+  // 13. User Session & Navigation Status Handler
+  const getUserSession = () => {
+    try {
+      const data = localStorage.getItem('hathhunar_user');
+      return data ? JSON.parse(data) : null;
+    } catch (e) {
+      return null;
+    }
+  };
+
+  const renderNavbarUserStatus = () => {
+    const navMenu = document.getElementById('nav-menu');
+    if (!navMenu) return;
+
+    const user = getUserSession();
+    let authLi = document.getElementById('nav-auth-item');
+    if (!authLi) {
+      authLi = document.createElement('li');
+      authLi.id = 'nav-auth-item';
+      navMenu.appendChild(authLi);
+    }
+
+    if (user && user.name) {
+      authLi.innerHTML = `
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="font-weight: 700; color: var(--primary); font-size: 0.9rem;">👤 ${escapeHtml(user.name)}</span>
+          <button id="btn-user-logout" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 4px 10px; border-radius: 12px; font-size: 0.78rem; cursor: pointer;">Logout</button>
+        </div>
+      `;
+      const logoutBtn = document.getElementById('btn-user-logout');
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', () => {
+          localStorage.removeItem('hathhunar_user');
+          window.location.reload();
+        });
+      }
+    } else {
+      authLi.innerHTML = `<a href="login.html" class="nav-link" style="color: var(--primary); font-weight: 700;">Sign In / Join</a>`;
+    }
+  };
+
+  renderNavbarUserStatus();
+
+  // 14. MongoDB Atlas Social Feed Loader (Instagram & Facebook Style)
   const socialFeedContainer = document.getElementById('social-feed-container');
 
   const loadCommunityFeed = async () => {
@@ -901,7 +944,7 @@ document.addEventListener('DOMContentLoaded', () => {
       socialFeedContainer.innerHTML = `
         <div style="text-align: center; padding: 40px; background: rgba(15, 23, 42, 0.6); border-radius: 16px; border: 1px dashed rgba(255,255,255,0.15);">
           <i data-lucide="image" style="width: 48px; height: 48px; color: var(--primary); margin-bottom: 12px; display: inline-block;"></i>
-          <h3 style="font-size: 1.2rem; color: #fff; margin-bottom: 6px;">No Brand Posts Yet</h3>
+          <h3 style="font-size: 1.2rem; color: #fff; margin-bottom: 6px;">No Active Brand Posts</h3>
           <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 16px;">Be the first local Prayagraj brand to upload and showcase your assets!</p>
           <a href="upload.html" class="btn btn-primary" style="padding: 8px 20px; font-size: 0.88rem;">Upload Brand Asset</a>
         </div>
@@ -927,9 +970,11 @@ document.addEventListener('DOMContentLoaded', () => {
         company: 'Sangam Handloom & Crafts',
         caption: 'Handcrafted festive textiles and traditional block-printed fabrics from Prayagraj artisans. ✨',
         imageUrl: 'images/slide1.jpg',
-        likes: 18,
+        likes: 34,
+        likedBy: [],
         comments: [
-          { author: 'Rajesh G.', text: 'Amazing quality! Love the craftsmanship.' }
+          { author: 'Rajesh G.', text: 'Amazing quality! Love the craftsmanship.' },
+          { author: 'Ananya S.', text: 'Best traditional collection in Katra Market.' }
         ],
         createdAt: new Date(Date.now() - 3600000 * 4)
       },
@@ -938,9 +983,10 @@ document.addEventListener('DOMContentLoaded', () => {
         company: 'Prayagraj Digital Hub',
         caption: 'Boosting local business visibility with modern social media strategy & video campaigns. 🚀',
         imageUrl: 'images/slide3.jpg',
-        likes: 34,
+        likes: 18,
+        likedBy: [],
         comments: [
-          { author: 'Ananya S.', text: 'Great ad creative for Prayagraj business!' }
+          { author: 'Amit B.', text: 'Great ad creative for Prayagraj business!' }
         ],
         createdAt: new Date(Date.now() - 3600000 * 24)
       }
@@ -953,8 +999,13 @@ document.addEventListener('DOMContentLoaded', () => {
     card.className = 'social-feed-card fade-in-up';
     card.setAttribute('data-post-id', post._id);
 
+    const user = getUserSession();
+    const userEmail = user ? user.email.toLowerCase() : '';
+    const isLikedByUser = userEmail && post.likedBy && post.likedBy.includes(userEmail);
+
     const firstLetter = post.company ? post.company.charAt(0).toUpperCase() : 'H';
-    const commentsCount = post.comments ? post.comments.length : 0;
+    const comments = post.comments || [];
+    const commentsCount = comments.length;
     const likesCount = post.likes || 0;
 
     let timeAgoStr = 'Just now';
@@ -965,13 +1016,6 @@ document.addEventListener('DOMContentLoaded', () => {
       else if (diffMins < 1440) timeAgoStr = `${Math.floor(diffMins / 60)}h ago`;
       else timeAgoStr = `${Math.floor(diffMins / 1440)}d ago`;
     }
-
-    const commentsListHTML = (post.comments || []).map(c => `
-      <div class="comment-item">
-        <span class="comment-author">${escapeHtml(c.author)}:</span>
-        <span class="comment-text">${escapeHtml(c.text)}</span>
-      </div>
-    `).join('');
 
     card.innerHTML = `
       <div class="social-card-header">
@@ -990,7 +1034,7 @@ document.addEventListener('DOMContentLoaded', () => {
       </div>
 
       <div class="social-card-actions">
-        <button class="feed-action-btn like-btn" data-id="${post._id}">
+        <button class="feed-action-btn like-btn ${isLikedByUser ? 'liked' : ''}" data-id="${post._id}">
           <i data-lucide="heart" style="width: 20px; height: 20px;"></i>
           <span class="like-count">${likesCount}</span> Likes
         </button>
@@ -1004,14 +1048,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
       <div class="social-card-comments-section">
         <div class="comments-list" id="comments-list-${post._id}">
-          ${commentsListHTML}
+          <!-- Rendered dynamically -->
         </div>
         <form class="comment-input-box" data-id="${post._id}">
-          <input type="text" class="comment-input" placeholder="Add a comment..." required>
+          <input type="text" class="comment-input" placeholder="${user ? 'Add a comment...' : 'Sign in to comment...'}" required>
           <button type="submit" class="comment-submit-btn">Post</button>
         </form>
       </div>
     `;
+
+    // Render Initial Comments Thread with Instagram Collapsible Dropdown
+    renderCardComments(card, post._id, comments);
 
     // Attach Event Handlers for Like and Comment
     const likeBtn = card.querySelector('.like-btn');
@@ -1031,19 +1078,87 @@ document.addEventListener('DOMContentLoaded', () => {
     return card;
   };
 
+  // Instagram Style Collapsible Comments Renderer
+  const renderCardComments = (cardElem, postId, comments) => {
+    const commentsList = cardElem.querySelector(`#comments-list-${postId}`);
+    if (!commentsList) return;
+
+    commentsList.innerHTML = '';
+    const total = comments.length;
+    if (total === 0) return;
+
+    // Top 1 comment visible
+    const topComment = comments[0];
+    const topDiv = document.createElement('div');
+    topDiv.className = 'comment-item';
+    topDiv.innerHTML = `<span class="comment-author">${escapeHtml(topComment.author)}:</span> <span class="comment-text">${escapeHtml(topComment.text)}</span>`;
+    commentsList.appendChild(topDiv);
+
+    // Remaining comments inside dropdown toggle
+    if (total > 1) {
+      const toggleBtn = document.createElement('button');
+      toggleBtn.className = 'view-more-comments-btn';
+      toggleBtn.textContent = `View all ${total} comments`;
+
+      const hiddenDiv = document.createElement('div');
+      hiddenDiv.className = 'hidden-comments';
+      hiddenDiv.id = `hidden-comments-${postId}`;
+
+      hiddenDiv.innerHTML = comments.slice(1).map(c => `
+        <div class="comment-item">
+          <span class="comment-author">${escapeHtml(c.author)}:</span>
+          <span class="comment-text">${escapeHtml(c.text)}</span>
+        </div>
+      `).join('');
+
+      toggleBtn.addEventListener('click', () => {
+        hiddenDiv.classList.toggle('expanded');
+        toggleBtn.textContent = hiddenDiv.classList.contains('expanded')
+          ? 'Hide comments'
+          : `View all ${total} comments`;
+      });
+
+      commentsList.appendChild(toggleBtn);
+      commentsList.appendChild(hiddenDiv);
+    }
+  };
+
   const handleLike = async (postId, buttonElem) => {
+    const user = getUserSession();
+    if (!user || !user.email) {
+      if (confirm('Please sign in or create a free account to like and support brand posts! Go to Login?')) {
+        window.location.href = 'login.html';
+      }
+      return;
+    }
+
     const countElem = buttonElem.querySelector('.like-count');
     let currentLikes = parseInt(countElem.textContent, 10) || 0;
+    const isCurrentlyLiked = buttonElem.classList.contains('liked');
 
-    // Optimistic UI Update
-    buttonElem.classList.add('liked');
-    countElem.textContent = currentLikes + 1;
+    // Optimistic Single Like Toggle
+    if (isCurrentlyLiked) {
+      buttonElem.classList.remove('liked');
+      countElem.textContent = Math.max(0, currentLikes - 1);
+    } else {
+      buttonElem.classList.add('liked');
+      countElem.textContent = currentLikes + 1;
+    }
 
     try {
-      const res = await fetch(`/api/posts/${postId}/like`, { method: 'POST' });
+      const res = await fetch(`/api/posts/${postId}/like`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userEmail: user.email })
+      });
       const data = await res.json();
       if (data.success && data.likes !== undefined) {
         countElem.textContent = data.likes;
+        if (data.liked) {
+          buttonElem.classList.add('liked');
+        } else {
+          buttonElem.classList.remove('liked');
+        }
       }
     } catch (e) {
       console.error('Like sync error:', e);
@@ -1051,35 +1166,28 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const handleComment = async (postId, text, cardElem) => {
-    const commentsList = cardElem.querySelector(`#comments-list-${postId}`);
-    const commentCountElem = cardElem.querySelector('.comment-count');
-
-    // Optimistic UI Append
-    const tempDiv = document.createElement('div');
-    tempDiv.className = 'comment-item';
-    tempDiv.innerHTML = `<span class="comment-author">You:</span> <span class="comment-text">${escapeHtml(text)}</span>`;
-    commentsList.appendChild(tempDiv);
-
-    if (commentCountElem) {
-      const current = parseInt(commentCountElem.textContent, 10) || 0;
-      commentCountElem.textContent = current + 1;
+    const user = getUserSession();
+    if (!user || !user.name) {
+      if (confirm('Please sign in or create an account to post comments! Go to Login?')) {
+        window.location.href = 'login.html';
+      }
+      return;
     }
+
+    const commentCountElem = cardElem.querySelector('.comment-count');
 
     try {
       const res = await fetch(`/api/posts/${postId}/comment`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ author: 'Visitor', text })
+        body: JSON.stringify({ author: user.name, text })
       });
       const data = await res.json();
       if (data.success && data.comments) {
-        // Re-render precise comment list from DB
-        commentsList.innerHTML = data.comments.map(c => `
-          <div class="comment-item">
-            <span class="comment-author">${escapeHtml(c.author)}:</span>
-            <span class="comment-text">${escapeHtml(c.text)}</span>
-          </div>
-        `).join('');
+        if (commentCountElem) {
+          commentCountElem.textContent = data.comments.length;
+        }
+        renderCardComments(cardElem, postId, data.comments);
       }
     } catch (e) {
       console.error('Comment sync error:', e);
