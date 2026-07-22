@@ -2,9 +2,7 @@
   "name": "hathhunar-agency",
   "version": "1.0.0",
   "description": "HathHunar - Digital Marketing Agency with MongoDB Atlas Feed",
-  "main": "api/index.js",
   "scripts": {
-    "start": "node server.js",
     "dev": "node server.js"
   },
   "dependencies": {
