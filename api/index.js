@@ -1,6 +1,7 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
+const path = require('path');
 require('dotenv').config();
 
 const app = express();
@@ -9,6 +10,9 @@ const app = express();
 app.use(cors());
 app.use(express.json({ limit: '15mb' })); // Support Base64 images up to 15MB
 app.use(express.urlencoded({ extended: true, limit: '15mb' }));
+
+// Serve static files from parent root directory
+app.use(express.static(path.join(__dirname, '..')));
 
 // MongoDB Atlas Connection Setup with Serverless Connection Caching
 const MONGODB_URI = process.env.MONGODB_URI || "mongodb+srv://hathhunarads_db_user:4d1zCIrTHmUbi2l5@cluster0.ba7clhy.mongodb.net/hathhunar?retryWrites=true&w=majority&appName=Cluster0";
