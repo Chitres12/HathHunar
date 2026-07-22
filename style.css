@@ -1480,8 +1480,15 @@ textarea.form-input {
     object-fit: contain;
   }
   .feed-section {
-    padding-top: 0px !important;
+    padding-top: 16px !important;
     padding-bottom: 50px !important;
+  }
+  .feed-heading-wrapper {
+    margin-top: 16px !important;
+    margin-bottom: 20px !important;
+  }
+  .feed-heading-wrapper .section-title {
+    font-size: 1.6rem !important;
   }
 }
 
