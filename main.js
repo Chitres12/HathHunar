@@ -362,10 +362,13 @@ document.addEventListener('DOMContentLoaded', () => {
       e.preventDefault();
       
       const company = document.getElementById('upload-company').value.trim();
+      const captionElem = document.getElementById('upload-caption');
+      const caption = captionElem ? captionElem.value.trim() : '';
       const files = fileInput.files;
 
       if (!company || files.length === 0) {
         uploadError.style.display = 'block';
+        uploadError.textContent = 'Please provide your company name and choose an image file.';
         uploadSuccess.style.display = 'none';
         return;
       }
@@ -374,46 +377,81 @@ document.addEventListener('DOMContentLoaded', () => {
       uploadSuccess.style.display = 'none';
       progressContainer.style.display = 'block';
       uploadSubmitBtn.disabled = true;
-      uploadSubmitBtn.innerHTML = `Uploading Assets...`;
+      uploadSubmitBtn.innerHTML = `Reading image file...`;
 
-      let progress = 0;
-      progressBar.style.width = '0%';
-      progressPercent.textContent = '0%';
+      let progress = 20;
+      progressBar.style.width = '20%';
+      progressPercent.textContent = '20%';
 
-      const progressInterval = setInterval(() => {
-        progress += 10;
-        progressBar.style.width = `${progress}%`;
-        progressPercent.textContent = `${progress}%`;
+      const reader = new FileReader();
 
-        if (progress >= 100) {
-          clearInterval(progressInterval);
+      reader.onprogress = (event) => {
+        if (event.lengthComputable) {
+          const loaded = Math.round((event.loaded / event.total) * 60) + 20;
+          progressBar.style.width = `${loaded}%`;
+          progressPercent.textContent = `${loaded}%`;
+        }
+      };
 
-          setTimeout(() => {
-            console.log('--- HathHunar Brand Assets Upload ---');
-            console.log(`Company Name: ${company}`);
-            console.log(`File Name: ${files[0].name}`);
-            console.log(`File Size: ${(files[0].size / 1024).toFixed(2)} KB`);
-            console.log(`Mime Type: ${files[0].type}`);
-            console.log('------------------------------------');
+      reader.onload = async (event) => {
+        const imageUrl = event.target.result;
 
-            progressContainer.style.display = 'none';
-            uploadSuccess.style.display = 'block';
-            uploadForm.reset();
-            fileLabel.innerHTML = `Drag & drop your files here, or <span style="color: var(--primary); font-weight: 600;">Browse</span>`;
-            
-            uploadSubmitBtn.disabled = false;
-            uploadSubmitBtn.innerHTML = `Submit Brand Assets <i data-lucide="upload" style="width: 18px; height: 18px;"></i>`;
-            if (typeof lucide !== 'undefined') {
-              lucide.createIcons();
-            }
+        progressBar.style.width = '90%';
+        progressPercent.textContent = '90%';
+        uploadSubmitBtn.innerHTML = `Saving to MongoDB Atlas...`;
+
+        try {
+          const response = await fetch('/api/posts', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ company, caption, imageUrl })
+          });
+
+          const data = await response.json();
+
+          if (response.ok && data.success) {
+            progressBar.style.width = '100%';
+            progressPercent.textContent = '100%';
 
             setTimeout(() => {
-              uploadSuccess.style.display = 'none';
-            }, 8000);
-
-          }, 400);
+              progressContainer.style.display = 'none';
+              uploadSuccess.style.display = 'block';
+              uploadSuccess.innerHTML = `🎉 <strong>Success!</strong> Your post for <strong>${company}</strong> was stored in MongoDB Atlas and is now live on our Homepage Feed!`;
+              uploadForm.reset();
+              if (fileLabel) {
+                fileLabel.innerHTML = `Drag & drop your files here, or <span style="color: var(--primary); font-weight: 600;">Browse</span>`;
+              }
+              
+              uploadSubmitBtn.disabled = false;
+              uploadSubmitBtn.innerHTML = `Submit Brand Assets <i data-lucide="upload" style="width: 18px; height: 18px;"></i>`;
+              if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+              }
+            }, 300);
+          } else {
+            throw new Error(data.error || 'Failed to save post to database.');
+          }
+        } catch (err) {
+          console.error('Upload Error:', err);
+          progressContainer.style.display = 'none';
+          uploadError.style.display = 'block';
+          uploadError.textContent = `Upload failed: ${err.message || 'Server error. Please check your connection.'}`;
+          uploadSubmitBtn.disabled = false;
+          uploadSubmitBtn.innerHTML = `Retry Submission <i data-lucide="upload" style="width: 18px; height: 18px;"></i>`;
         }
-      }, 150); // Increment progress bar over 1.5s
+      };
+
+      reader.onerror = () => {
+        progressContainer.style.display = 'none';
+        uploadError.style.display = 'block';
+        uploadError.textContent = 'Failed to read image file. Please select a valid JPG/PNG file.';
+        uploadSubmitBtn.disabled = false;
+        uploadSubmitBtn.innerHTML = `Submit Brand Assets`;
+      };
+
+      reader.readAsDataURL(files[0]);
     });
   }
 
@@ -833,5 +871,223 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Run Auth Check on page load
   checkAdminAuth();
+
+  // 13. MongoDB Atlas Social Feed Loader (Instagram & Facebook Style)
+  const socialFeedContainer = document.getElementById('social-feed-container');
+
+  const loadCommunityFeed = async () => {
+    if (!socialFeedContainer) return;
+
+    try {
+      const response = await fetch('/api/posts');
+      const result = await response.json();
+
+      if (response.ok && result.success) {
+        renderSocialFeed(result.data);
+      } else {
+        renderFallbackFeed();
+      }
+    } catch (err) {
+      console.warn('MongoDB Atlas Feed Fetch Notice:', err.message);
+      renderFallbackFeed();
+    }
+  };
+
+  const renderSocialFeed = (posts) => {
+    if (!socialFeedContainer) return;
+    socialFeedContainer.innerHTML = '';
+
+    if (!posts || posts.length === 0) {
+      socialFeedContainer.innerHTML = `
+        <div style="text-align: center; padding: 40px; background: rgba(15, 23, 42, 0.6); border-radius: 16px; border: 1px dashed rgba(255,255,255,0.15);">
+          <i data-lucide="image" style="width: 48px; height: 48px; color: var(--primary); margin-bottom: 12px; display: inline-block;"></i>
+          <h3 style="font-size: 1.2rem; color: #fff; margin-bottom: 6px;">No Brand Posts Yet</h3>
+          <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 16px;">Be the first local Prayagraj brand to upload and showcase your assets!</p>
+          <a href="upload.html" class="btn btn-primary" style="padding: 8px 20px; font-size: 0.88rem;">Upload Brand Asset</a>
+        </div>
+      `;
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+      return;
+    }
+
+    posts.forEach(post => {
+      const card = createPostCardElement(post);
+      socialFeedContainer.appendChild(card);
+    });
+
+    if (typeof lucide !== 'undefined') {
+      lucide.createIcons();
+    }
+  };
+
+  const renderFallbackFeed = () => {
+    const fallbackPosts = [
+      {
+        _id: 'sample_1',
+        company: 'Sangam Handloom & Crafts',
+        caption: 'Handcrafted festive textiles and traditional block-printed fabrics from Prayagraj artisans. ✨',
+        imageUrl: 'images/slide1.jpg',
+        likes: 18,
+        comments: [
+          { author: 'Rajesh G.', text: 'Amazing quality! Love the craftsmanship.' }
+        ],
+        createdAt: new Date(Date.now() - 3600000 * 4)
+      },
+      {
+        _id: 'sample_2',
+        company: 'Prayagraj Digital Hub',
+        caption: 'Boosting local business visibility with modern social media strategy & video campaigns. 🚀',
+        imageUrl: 'images/slide3.jpg',
+        likes: 34,
+        comments: [
+          { author: 'Ananya S.', text: 'Great ad creative for Prayagraj business!' }
+        ],
+        createdAt: new Date(Date.now() - 3600000 * 24)
+      }
+    ];
+    renderSocialFeed(fallbackPosts);
+  };
+
+  const createPostCardElement = (post) => {
+    const card = document.createElement('div');
+    card.className = 'social-feed-card fade-in-up';
+    card.setAttribute('data-post-id', post._id);
+
+    const firstLetter = post.company ? post.company.charAt(0).toUpperCase() : 'H';
+    const commentsCount = post.comments ? post.comments.length : 0;
+    const likesCount = post.likes || 0;
+
+    let timeAgoStr = 'Just now';
+    if (post.createdAt) {
+      const diffMs = Date.now() - new Date(post.createdAt).getTime();
+      const diffMins = Math.floor(diffMs / 60000);
+      if (diffMins < 60) timeAgoStr = `${Math.max(1, diffMins)}m ago`;
+      else if (diffMins < 1440) timeAgoStr = `${Math.floor(diffMins / 60)}h ago`;
+      else timeAgoStr = `${Math.floor(diffMins / 1440)}d ago`;
+    }
+
+    const commentsListHTML = (post.comments || []).map(c => `
+      <div class="comment-item">
+        <span class="comment-author">${escapeHtml(c.author)}:</span>
+        <span class="comment-text">${escapeHtml(c.text)}</span>
+      </div>
+    `).join('');
+
+    card.innerHTML = `
+      <div class="social-card-header">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div class="social-card-avatar">${firstLetter}</div>
+          <div>
+            <div style="font-weight: 700; color: #fff; font-size: 1rem; line-height: 1.2;">${escapeHtml(post.company)}</div>
+            <div style="font-size: 0.78rem; color: var(--text-secondary);">Prayagraj • ${timeAgoStr}</div>
+          </div>
+        </div>
+        <div style="color: var(--primary); font-size: 0.75rem; background: rgba(245, 158, 11, 0.1); padding: 4px 10px; border-radius: 12px; font-weight: 600;">Verified Brand</div>
+      </div>
+
+      <div class="social-card-image-wrapper">
+        <img src="${escapeHtml(post.imageUrl)}" alt="${escapeHtml(post.company)} Post Image" loading="lazy">
+      </div>
+
+      <div class="social-card-actions">
+        <button class="feed-action-btn like-btn" data-id="${post._id}">
+          <i data-lucide="heart" style="width: 20px; height: 20px;"></i>
+          <span class="like-count">${likesCount}</span> Likes
+        </button>
+        <button class="feed-action-btn comment-toggle-btn" data-id="${post._id}">
+          <i data-lucide="message-circle" style="width: 20px; height: 20px;"></i>
+          <span class="comment-count">${commentsCount}</span> Comments
+        </button>
+      </div>
+
+      ${post.caption ? `<div class="social-card-caption"><strong>${escapeHtml(post.company)}</strong> ${escapeHtml(post.caption)}</div>` : ''}
+
+      <div class="social-card-comments-section">
+        <div class="comments-list" id="comments-list-${post._id}">
+          ${commentsListHTML}
+        </div>
+        <form class="comment-input-box" data-id="${post._id}">
+          <input type="text" class="comment-input" placeholder="Add a comment..." required>
+          <button type="submit" class="comment-submit-btn">Post</button>
+        </form>
+      </div>
+    `;
+
+    // Attach Event Handlers for Like and Comment
+    const likeBtn = card.querySelector('.like-btn');
+    likeBtn.addEventListener('click', () => handleLike(post._id, likeBtn));
+
+    const commentForm = card.querySelector('.comment-input-box');
+    commentForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = commentForm.querySelector('.comment-input');
+      const text = input.value.trim();
+      if (text) {
+        handleComment(post._id, text, card);
+        input.value = '';
+      }
+    });
+
+    return card;
+  };
+
+  const handleLike = async (postId, buttonElem) => {
+    const countElem = buttonElem.querySelector('.like-count');
+    let currentLikes = parseInt(countElem.textContent, 10) || 0;
+
+    // Optimistic UI Update
+    buttonElem.classList.add('liked');
+    countElem.textContent = currentLikes + 1;
+
+    try {
+      const res = await fetch(`/api/posts/${postId}/like`, { method: 'POST' });
+      const data = await res.json();
+      if (data.success && data.likes !== undefined) {
+        countElem.textContent = data.likes;
+      }
+    } catch (e) {
+      console.error('Like sync error:', e);
+    }
+  };
+
+  const handleComment = async (postId, text, cardElem) => {
+    const commentsList = cardElem.querySelector(`#comments-list-${postId}`);
+    const commentCountElem = cardElem.querySelector('.comment-count');
+
+    // Optimistic UI Append
+    const tempDiv = document.createElement('div');
+    tempDiv.className = 'comment-item';
+    tempDiv.innerHTML = `<span class="comment-author">You:</span> <span class="comment-text">${escapeHtml(text)}</span>`;
+    commentsList.appendChild(tempDiv);
+
+    if (commentCountElem) {
+      const current = parseInt(commentCountElem.textContent, 10) || 0;
+      commentCountElem.textContent = current + 1;
+    }
+
+    try {
+      const res = await fetch(`/api/posts/${postId}/comment`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ author: 'Visitor', text })
+      });
+      const data = await res.json();
+      if (data.success && data.comments) {
+        // Re-render precise comment list from DB
+        commentsList.innerHTML = data.comments.map(c => `
+          <div class="comment-item">
+            <span class="comment-author">${escapeHtml(c.author)}:</span>
+            <span class="comment-text">${escapeHtml(c.text)}</span>
+          </div>
+        `).join('');
+      }
+    } catch (e) {
+      console.error('Comment sync error:', e);
+    }
+  };
+
+  // Run Feed Loader on Home Page
+  loadCommunityFeed();
 });
+
 

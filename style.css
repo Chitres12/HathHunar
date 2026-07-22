@@ -1731,3 +1731,175 @@ textarea.form-input {
   box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
 }
 
+/* ── INSTAGRAM / FACEBOOK STYLE SOCIAL FEED ─────────────────────────── */
+.social-feed-card {
+  background: rgba(15, 23, 42, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.social-feed-card:hover {
+  border-color: rgba(245, 158, 11, 0.3);
+  box-shadow: 0 14px 40px rgba(245, 158, 11, 0.12);
+}
+
+.social-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.social-card-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: #070b13;
+  font-size: 1.1rem;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+}
+
+.social-card-image-wrapper {
+  position: relative;
+  width: 100%;
+  background: #000;
+  max-height: 480px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.social-card-image-wrapper img {
+  width: 100%;
+  height: auto;
+  max-height: 480px;
+  object-fit: cover;
+  display: block;
+}
+
+.social-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 20px 8px 20px;
+}
+
+.feed-action-btn {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+
+.feed-action-btn:hover {
+  color: var(--primary);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.feed-action-btn.liked {
+  color: #EF4444 !important;
+}
+
+.feed-action-btn.liked svg {
+  fill: #EF4444;
+  stroke: #EF4444;
+  animation: heartPop 0.3s ease-out;
+}
+
+@keyframes heartPop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+
+.social-card-caption {
+  padding: 0 20px 12px 20px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #E2E8F0;
+}
+
+.social-card-comments-section {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 16px 20px;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.comment-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.comment-author {
+  font-weight: 700;
+  color: var(--secondary);
+}
+
+.comment-text {
+  color: var(--text-secondary);
+}
+
+.comment-input-box {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.comment-input {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  padding: 8px 16px;
+  color: #fff;
+  font-size: 0.88rem;
+  outline: none;
+}
+
+.comment-input:focus {
+  border-color: var(--primary);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.comment-submit-btn {
+  background: var(--primary);
+  color: #000;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.comment-submit-btn:hover {
+  background: var(--secondary);
+  transform: translateY(-1px);
+}
+
+
