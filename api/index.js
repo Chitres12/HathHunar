@@ -56,17 +56,21 @@ const postSchema = new mongoose.Schema({
   imageUrl: { type: String, required: true },
   likes: { type: Number, default: 0 },
   comments: [commentSchema],
-  createdAt: { type: Date, default: Date.now }
+  createdAt: { type: Date, default: Date.now, expires: 259200 } // Auto-deletes from MongoDB Atlas after 3 days (259200 seconds)
 });
 
 const Post = mongoose.models.Post || mongoose.model('Post', postSchema);
 
 // API Routes
 
-// 1. GET /api/posts - Fetch all feed posts sorted newest first
+// 1. GET /api/posts - Fetch all active feed posts created within the last 3 days
 app.get('/api/posts', async (req, res) => {
   try {
-    const posts = await Post.find().sort({ createdAt: -1 }).exec();
+    const threeDaysAgo = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000);
+    // Purge any post older than 3 days
+    await Post.deleteMany({ createdAt: { $lt: threeDaysAgo } });
+
+    const posts = await Post.find({ createdAt: { $gte: threeDaysAgo } }).sort({ createdAt: -1 }).exec();
     res.json({ success: true, count: posts.length, data: posts });
   } catch (error) {
     console.error('Error fetching posts:', error);
