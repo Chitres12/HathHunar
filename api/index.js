@@ -11,6 +11,9 @@ app.use(cors());
 app.use(express.json({ limit: '15mb' })); // Support Base64 images up to 15MB
 app.use(express.urlencoded({ extended: true, limit: '15mb' }));
 
+// Favicon 204 handler
+app.get('/favicon.ico', (req, res) => res.status(204).end());
+
 // Serve static files from parent root directory
 app.use(express.static(path.join(__dirname, '..')));
 
@@ -25,8 +28,6 @@ const connectDB = async () => {
   }
   try {
     const db = await mongoose.connect(MONGODB_URI, {
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
       serverSelectionTimeoutMS: 5000
     });
     isConnected = db.connections[0].readyState === 1;
@@ -36,8 +37,8 @@ const connectDB = async () => {
   }
 };
 
-// Ensure Database is Connected for Every Request
-app.use(async (req, res, next) => {
+// Ensure Database is Connected for API Endpoints Only
+app.use('/api', async (req, res, next) => {
   await connectDB();
   next();
 });
