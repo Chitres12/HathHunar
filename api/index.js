@@ -47,6 +47,7 @@ app.use('/api', async (req, res, next) => {
 const userSchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true },
   email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+  phone: { type: String, required: true, trim: true },
   password: { type: String, required: true },
   createdAt: { type: Date, default: Date.now }
 });
@@ -77,21 +78,27 @@ const Post = mongoose.models.Post || mongoose.model('Post', postSchema);
 // 1. POST /api/auth/signup - User Registration
 app.post('/api/auth/signup', async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, phone, password } = req.body;
 
-    if (!name || !email || !password) {
-      return res.status(400).json({ success: false, error: 'Name, email, and password are required.' });
+    if (!name || !email || !phone || !password) {
+      return res.status(400).json({ success: false, error: 'Name, email, mobile number, and password are required.' });
     }
 
     const normalizedEmail = email.toLowerCase().trim();
-    const existingUser = await User.findOne({ email: normalizedEmail });
+    const normalizedPhone = phone.trim();
+
+    const existingUser = await User.findOne({
+      $or: [{ email: normalizedEmail }, { phone: normalizedPhone }]
+    });
+
     if (existingUser) {
-      return res.status(400).json({ success: false, error: 'An account with this email already exists.' });
+      return res.status(400).json({ success: false, error: 'An account with this email or mobile number already exists.' });
     }
 
     const newUser = new User({
       name: name.trim(),
       email: normalizedEmail,
+      phone: normalizedPhone,
       password // Simple string storage for agency platform user credentials
     });
 
@@ -99,7 +106,7 @@ app.post('/api/auth/signup', async (req, res) => {
 
     res.status(201).json({
       success: true,
-      user: { id: savedUser._id, name: savedUser.name, email: savedUser.email }
+      user: { id: savedUser._id, name: savedUser.name, email: savedUser.email, phone: savedUser.phone }
     });
   } catch (error) {
     console.error('Signup error:', error);
@@ -110,22 +117,24 @@ app.post('/api/auth/signup', async (req, res) => {
 // 2. POST /api/auth/login - User Authentication
 app.post('/api/auth/login', async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, phone, password } = req.body;
+    const identifier = (email || phone || '').toLowerCase().trim();
 
-    if (!email || !password) {
-      return res.status(400).json({ success: false, error: 'Email and password are required.' });
+    if (!identifier || !password) {
+      return res.status(400).json({ success: false, error: 'Email/Mobile number and password are required.' });
     }
 
-    const normalizedEmail = email.toLowerCase().trim();
-    const user = await User.findOne({ email: normalizedEmail });
+    const user = await User.findOne({
+      $or: [{ email: identifier }, { phone: identifier }]
+    });
 
     if (!user || user.password !== password) {
-      return res.status(401).json({ success: false, error: 'Invalid email or password.' });
+      return res.status(401).json({ success: false, error: 'Invalid credentials. Please check your email/mobile and password.' });
     }
 
     res.json({
       success: true,
-      user: { id: user._id, name: user.name, email: user.email }
+      user: { id: user._id, name: user.name, email: user.email, phone: user.phone }
     });
   } catch (error) {
     console.error('Login error:', error);
