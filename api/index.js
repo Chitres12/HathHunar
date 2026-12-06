@@ -18,12 +18,16 @@ app.get('/favicon.ico', (req, res) => res.status(204).end());
 app.use(express.static(path.join(__dirname, '..')));
 
 // MongoDB Atlas Connection Setup with Serverless Connection Caching
-const MONGODB_URI = process.env.MONGODB_URI || "mongodb+srv://hathhunarads_db_user:4d1zCIrTHmUbi2l5@cluster0.ba7clhy.mongodb.net/hathhunar?retryWrites=true&w=majority&appName=Cluster0";
+const MONGODB_URI = process.env.MONGODB_URI;
 
 let isConnected = false;
 
 const connectDB = async () => {
   if (isConnected && mongoose.connection.readyState === 1) {
+    return;
+  }
+  if (!MONGODB_URI) {
+    console.error('MongoDB Atlas Connection Error: MONGODB_URI environment variable is not set.');
     return;
   }
   try {

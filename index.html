@@ -20,7 +20,7 @@
   <link rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23070b13%22/><text y=%2270%22 x=%2220%22 font-size=%2260%22 font-family=%22Outfit%22 font-weight=%22800%22 fill=%22%23F59E0B%22>H</text></svg>">
 
   <!-- Core Stylesheet with Cache Buster -->
-  <link rel="stylesheet" href="style.css?v=16.0">
+  <link rel="stylesheet" href="style.css?v=21.0">
 
   <!-- Premium Design Overrides -->
   <style>
@@ -57,11 +57,77 @@
         <li><a href="admin.html" class="nav-link">Admin</a></li>
       </ul>
 
-      <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation Menu">
-        <i data-lucide="menu" id="menu-icon"></i>
-      </button>
+      <div class="nav-right-actions">
+        <button type="button" class="nav-dashboard-btn" id="home-dashboard-btn">
+          <i data-lucide="layout-grid" style="width: 16px; height: 16px;"></i>
+          Dashboard
+        </button>
+        <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation Menu">
+          <i data-lucide="menu" id="menu-icon"></i>
+        </button>
+      </div>
     </div>
   </nav>
+
+  <!-- Home Business Directory Dashboard Modal -->
+  <div id="home-dashboard-modal" class="home-dash-overlay" style="display: none;">
+    <div class="home-dash-modal glass-panel">
+      <div class="home-dash-header">
+        <div>
+          <h3 class="home-dash-title">
+            <i data-lucide="layout-grid" style="width: 22px; height: 22px; color: var(--secondary);"></i>
+            Business Directory Dashboard
+          </h3>
+          <p class="home-dash-subtitle">Browse registered businesses by category, sub-category, or search.</p>
+        </div>
+        <button type="button" id="home-dash-close" class="home-dash-close-btn" aria-label="Close Dashboard">
+          <i data-lucide="x" style="width: 22px; height: 22px;"></i>
+        </button>
+      </div>
+
+      <!-- Top Search Bar -->
+      <div class="home-dash-search-bar">
+        <i data-lucide="search" style="width: 18px; height: 18px; color: var(--text-muted); flex-shrink: 0;"></i>
+        <input type="text" id="home-dash-search" class="subtype-search-input" placeholder="Search registered businesses by name, owner, category, sub-category, phone, or address...">
+      </div>
+
+      <!-- Major Categories List -->
+      <div class="home-dash-section">
+        <div class="home-dash-section-label">Select Category</div>
+        <div id="home-dash-categories" class="home-dash-cat-grid"></div>
+      </div>
+
+      <!-- Sub-Categories List (Opens when a major category is selected) -->
+      <div id="home-dash-subtype-section" class="home-dash-section" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
+          <div class="home-dash-section-label" style="margin-bottom: 0;">
+            Sub-Categories in <span id="home-dash-active-cat-name" style="color: var(--secondary);"></span>
+          </div>
+          <button type="button" id="home-dash-all-sub-btn" class="subtype-item active" style="padding: 5px 12px; font-size: 0.8rem;">
+            Show All in Category
+          </button>
+        </div>
+        <div class="subtype-picker-box">
+          <div class="subtype-search-wrap">
+            <i data-lucide="search" style="width: 16px; height: 16px; color: var(--text-muted); flex-shrink: 0;"></i>
+            <input type="text" id="home-dash-sub-search" class="subtype-search-input" placeholder="Search sub-category...">
+          </div>
+          <div id="home-dash-subtypes" class="subtype-list"></div>
+        </div>
+      </div>
+
+      <!-- Registered Businesses Results -->
+      <div class="home-dash-section" style="margin-bottom: 0;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+          <div class="home-dash-section-label" style="margin-bottom: 0;">
+            Registered Businesses (<span id="home-dash-result-count" style="color: var(--secondary);">0</span>)
+          </div>
+          <span id="home-dash-filter-summary" style="font-size: 0.82rem; color: var(--text-muted);">All Categories</span>
+        </div>
+        <div id="home-dash-results" class="home-dash-results-grid"></div>
+      </div>
+    </div>
+  </div>
 
   <!-- Hero Section -->
   <header class="hero page-section active fade-in" id="home">
@@ -163,6 +229,6 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   
   <!-- Interactive Operations Script with Cache Buster -->
-  <script src="main.js?v=16.0"></script>
+  <script src="main.js?v=21.0"></script>
 </body>
 </html>

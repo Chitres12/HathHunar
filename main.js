@@ -544,9 +544,231 @@ document.addEventListener('DOMContentLoaded', () => {
   const bizTableBody = document.getElementById('biz-table-body');
   const noBizFound = document.getElementById('no-biz-found');
   const metricTotalBiz = document.getElementById('metric-total-biz');
+  const metricCategoriesCount = document.getElementById('metric-categories-count');
   const adminSearchInput = document.getElementById('admin-search-input');
   const adminFilterCategory = document.getElementById('admin-filter-category');
   const btnExportCsv = document.getElementById('btn-export-csv');
+
+  const bizTypeSelect = document.getElementById('biz-type');
+  const bizSubtypeGroup = document.getElementById('biz-subtype-group');
+  const bizSubtypeCategoryLabel = document.getElementById('biz-subtype-category-label');
+  const bizSubtypeRequiredStar = document.getElementById('biz-subtype-required-star');
+  const bizSubtypeSelectedBadge = document.getElementById('biz-subtype-selected-badge');
+  const bizSubtypeSearch = document.getElementById('biz-subtype-search');
+  const bizSubtypeList = document.getElementById('biz-subtype-list');
+  const bizSubtypeInput = document.getElementById('biz-subtype');
+
+  // Master Business Categories & Sub-Categories
+  const BUSINESS_CATEGORIES = {
+    'Hand Made Items': [
+      'Crafts', 'Woods works', 'Clay Works', 'Glass/Stone Works', 'Metal/Bone Works',
+      'Jewelry & Accessories', 'Clothings', 'Leathers Works', 'Hand Embroidery',
+      'Unique Recipes', 'Home made Foods', 'Handlooms', 'Taylor'
+    ],
+    'Building & Constructions': [
+      'Labor', 'General Labor', 'Rajmistry', 'Painting', 'Carpenter', 'Welders',
+      'Shuttering', 'Plumbers', 'Jall binding', 'POP mistry', 'Tiles Mistry',
+      'Marble mistry', 'Glass Works', 'Cement Mixer machine', 'Fabrication Works'
+    ],
+    'Labor Industry': [
+      'Factory Skilled Labor', 'Leather Industry', 'Plastic Industry', 'Iron Industry General Labor'
+    ],
+    'Cleaning services': [
+      'Midwives', 'Domestic Workers', 'House Maid', 'Water Tank Clealing',
+      'Laundry & Dry Cleaning', 'Kaam wali Bai', 'Gully Cleaning',
+      'Pest Control services', 'Bathroom Cleaning Services', 'Gardner'
+    ],
+    'Electrical & Electrician services': [
+      'General electrician', 'House wiring/Wiring man', 'Line Man', 'Cable TV Operators',
+      'TV', 'CCTV', 'Washing Machine', 'AC', 'Computer/Laptop',
+      'Audio/Video Editor Mobile', 'Electric Motor Repair', 'Refrigerator', 'Inverter', 'Geysers'
+    ],
+    'Motor Mechanic': [
+      'Bikes', 'Cars', 'Buses', 'Trucks', 'Tractor', 'JCB', 'Heavy Vehicles', 'Fitters'
+    ],
+    'Drivers/ Machine Operators': [
+      'Personal Drivers', 'Cars', 'Buses', 'Tractor', 'Trucks',
+      'Heavy Vehicles Drivers', 'Machine Operators', 'Ambulance Divers'
+    ],
+    'Farmers': [
+      'Farmer labor', 'Seeds', 'Fertilizer', 'Pesticide', 'Fishing', 'Poultry Farm',
+      'Animal Feeds', 'Harvester', 'Combine Harvester', 'Paddy Transplanter machine',
+      'Potato Planter Machine', 'Tractor Rice Mill', 'Mushroom farming', 'Weavers',
+      'Plant Nurseries', 'Dairy Farms'
+    ],
+    'Security Services': [
+      'Security Guards', 'Watchman', 'Care Taker', 'Body Guards', 'Bouncer Job',
+      'Women Escort', 'Armed Guards', 'Security Guards with Personal Weapons'
+    ],
+    'Beauticians': [
+      'Makeup Artists', 'Bridal Makeup Artist', 'Hair cutting', 'Barbers',
+      'Dress Making', 'Spa', 'Massager', 'Tattoo Artists', 'Gym Trainer', 'Personal Gym Trainer'
+    ],
+    'Education': [
+      'Home Tutors', 'Coaching Teacher', 'Women Teacher', 'Coaching services',
+      'Chartered Accountants Short and Experts', 'Type writers Experts', 'Authers',
+      'Writers', 'Sketch Artists', 'Sports Teachers', 'Architect'
+    ],
+    'Cultural & Entertainment': [
+      'Akhand Ramayan Mandali', 'Sundarkand Mandali', 'Bhagwat Path Jagran Mandali',
+      'Bhajan & Kirtan Madali', 'Ramleela Machan Mandali', 'Nautanchi Manchan Mandali',
+      'Biraha Gayak', 'Orkestra Team', 'Magician', 'Lok Gayak', 'Radio Jockey',
+      'Light & Sound Company'
+    ],
+    'Food Industry': [
+      'Tiffin Services', 'halwai', 'chefs', 'Waiter', 'Waitress', 'Baar Tenders',
+      'Kitchens Staff', 'Cooks', 'Ladies Cooks', 'House keeping', 'Tandoor Experts',
+      'Delivery Boy', 'Bekery Works', 'Catering', 'Pickle'
+    ],
+    'marriages & Party': [
+      'Paan Wala', 'Photografers', 'Stage Decorators', 'Panditji', 'Nai', 'Banjo Group',
+      'Wedding Brass Party', 'Casio Music Band Group Dhol Tasha', 'Panjabi Bhangda',
+      'D.J./Roadlights', 'Ice cream', 'Balloon', 'Cotton Candy', 'Sakaura Wala',
+      'Chaat/ Golgappe wala', 'Cilla/Dosa', 'Popcorn', 'Biryani', 'Chinese Food',
+      'Tandoor', 'Michey Mouse Bouncy', 'Fruits', 'Paneer Tikka', 'Mehandi Desiners/Artists'
+    ],
+    'Advocates': [
+      'Civil', 'Criminal', 'Family', 'Court Marriage', 'L.I.C. Agents', 'Insurance Agents'
+    ],
+    'Medical services': [
+      'Massage Therapists', 'Nutritionist', 'Yoga Classes', 'Health Services'
+    ],
+    'Rental Services': [
+      'Vehicles', 'Books', 'Tent House'
+    ],
+    'Makaan Malik ka contact Number': [
+      'Family Rooms', 'boys Student Room', 'Girls Student Rooms', 'Hostel for Boys',
+      'Hostel for Girls', 'Apparments/Flats Rooms', 'Paying Guest', 'Commercials Rooms/Shops'
+    ],
+    'NGO/TRUST/Samaj Sewak/CSC': [],
+    'Small Business Advertisements': [
+      'Party Planners', 'Packers & Movers', 'Event Manager', 'Street Vendors', 'Courier Services'
+    ],
+    'Vehicles for Party': [
+      'Buses Ac/Non Ac', 'Cars AC/NonAC', 'Bolero', 'Scorpio', 'Suv', 'Tavera', 'Innova',
+      'Fortuner', 'Honda City', 'Aura', 'Traveller', 'D-sire', 'Ertiga', 'Safari',
+      'Verna', 'Creta', 'Maxi Pickup', 'Mini Truck', 'Magic', 'Chhota Haathi',
+      'Goods/Commercials Vehicles', 'Wedding cars'
+    ],
+    'Shops': [
+      'all shop,etc'
+    ]
+  };
+
+  // Populate Major Business Categories in Form & Filter Dropdowns
+  const populateCategoryDropdowns = () => {
+    const categories = Object.keys(BUSINESS_CATEGORIES);
+    if (metricCategoriesCount) {
+      metricCategoriesCount.textContent = categories.length;
+    }
+    if (bizTypeSelect) {
+      bizTypeSelect.innerHTML = '<option value="" disabled selected>-- Select Business Type --</option>';
+      categories.forEach((cat, idx) => {
+        const opt = document.createElement('option');
+        opt.value = cat;
+        opt.textContent = `${idx + 1}. ${cat}`;
+        bizTypeSelect.appendChild(opt);
+      });
+    }
+    if (adminFilterCategory) {
+      adminFilterCategory.innerHTML = `<option value="ALL">All Categories (${categories.length} Types)</option>`;
+      categories.forEach((cat, idx) => {
+        const opt = document.createElement('option');
+        opt.value = cat;
+        opt.textContent = `${idx + 1}. ${cat}`;
+        adminFilterCategory.appendChild(opt);
+      });
+    }
+  };
+  populateCategoryDropdowns();
+
+  // Sub-Category Picker Helpers
+  const updateSelectedSubtypeBadge = (subType) => {
+    if (!bizSubtypeSelectedBadge) return;
+    if (subType) {
+      bizSubtypeSelectedBadge.textContent = `Selected: ${subType}`;
+      bizSubtypeSelectedBadge.style.display = 'inline-flex';
+    } else {
+      bizSubtypeSelectedBadge.textContent = '';
+      bizSubtypeSelectedBadge.style.display = 'none';
+    }
+  };
+
+  const renderSubtypeItems = (majorCategory, filterText = '') => {
+    if (!bizSubtypeList) return;
+    const subItems = BUSINESS_CATEGORIES[majorCategory] || [];
+    const query = filterText.toLowerCase().trim();
+    const currentSelected = bizSubtypeInput ? bizSubtypeInput.value : '';
+
+    bizSubtypeList.innerHTML = '';
+
+    if (subItems.length === 0) {
+      bizSubtypeList.innerHTML = '<div class="subtype-empty">No sub-categories under this category — you can save directly.</div>';
+      return;
+    }
+
+    const filtered = subItems.filter(item => item.toLowerCase().includes(query));
+    if (filtered.length === 0) {
+      bizSubtypeList.innerHTML = '<div class="subtype-empty">No matching sub-category found.</div>';
+      return;
+    }
+
+    filtered.forEach(item => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'subtype-item' + (item === currentSelected ? ' active' : '');
+      btn.textContent = item;
+      btn.addEventListener('click', () => {
+        if (bizSubtypeInput) bizSubtypeInput.value = item;
+        updateSelectedSubtypeBadge(item);
+        renderSubtypeItems(majorCategory, bizSubtypeSearch ? bizSubtypeSearch.value : '');
+      });
+      bizSubtypeList.appendChild(btn);
+    });
+  };
+
+  const openSubtypePicker = (majorCategory, preselectedSubType = '') => {
+    if (!bizSubtypeGroup) return;
+    if (!majorCategory || !Object.prototype.hasOwnProperty.call(BUSINESS_CATEGORIES, majorCategory)) {
+      resetSubtypePicker();
+      return;
+    }
+
+    const subItems = BUSINESS_CATEGORIES[majorCategory] || [];
+    if (bizSubtypeCategoryLabel) bizSubtypeCategoryLabel.textContent = majorCategory;
+    if (bizSubtypeRequiredStar) bizSubtypeRequiredStar.style.display = subItems.length > 0 ? 'inline' : 'none';
+    if (bizSubtypeInput) bizSubtypeInput.value = preselectedSubType;
+    if (bizSubtypeSearch) {
+      bizSubtypeSearch.value = '';
+      bizSubtypeSearch.placeholder = `Search in ${majorCategory}...`;
+    }
+    updateSelectedSubtypeBadge(preselectedSubType);
+    bizSubtypeGroup.style.display = 'block';
+    renderSubtypeItems(majorCategory, '');
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+  };
+
+  const resetSubtypePicker = () => {
+    if (bizSubtypeGroup) bizSubtypeGroup.style.display = 'none';
+    if (bizSubtypeInput) bizSubtypeInput.value = '';
+    if (bizSubtypeSearch) bizSubtypeSearch.value = '';
+    if (bizSubtypeList) bizSubtypeList.innerHTML = '';
+    updateSelectedSubtypeBadge('');
+  };
+
+  if (bizTypeSelect) {
+    bizTypeSelect.addEventListener('change', () => {
+      openSubtypePicker(bizTypeSelect.value, '');
+    });
+  }
+
+  if (bizSubtypeSearch) {
+    bizSubtypeSearch.addEventListener('input', () => {
+      if (bizTypeSelect && bizTypeSelect.value) {
+        renderSubtypeItems(bizTypeSelect.value, bizSubtypeSearch.value);
+      }
+    });
+  }
 
   // Initial Sample Businesses Dataset (Loaded if localStorage is empty)
   const initialBusinesses = [
@@ -554,7 +776,8 @@ document.addEventListener('DOMContentLoaded', () => {
       id: 'biz_101',
       name: 'Sangam Craft & Handlooms',
       owner: 'Rajesh Kumar Gupta',
-      type: 'Hand made item',
+      type: 'Hand Made Items',
+      subType: 'Handlooms',
       email: 'sangam.crafts@gmail.com',
       phone: '+91 98390 12345',
       address: 'Shop 14, Katra Market, Prayagraj, UP'
@@ -563,7 +786,8 @@ document.addEventListener('DOMContentLoaded', () => {
       id: 'biz_102',
       name: 'Prayagraj Motors & Repair',
       owner: 'Amitabh Sharma',
-      type: 'Moter Machanic',
+      type: 'Motor Mechanic',
+      subType: 'Cars',
       email: 'prayag.motors@yahoo.com',
       phone: '+91 94152 67890',
       address: 'Plot 45, GT Road, Naini, Prayagraj, UP'
@@ -572,12 +796,43 @@ document.addEventListener('DOMContentLoaded', () => {
       id: 'biz_103',
       name: 'Ganga Travels & Cab Services',
       owner: 'Virendra Singh',
-      type: 'Rental/Hire Vehicle',
+      type: 'Rental Services',
+      subType: 'Vehicles',
       email: 'ganga.cabs@gmail.com',
       phone: '+91 87072 99881',
       address: 'Civil Lines Bus Stand, Prayagraj, UP'
     }
   ];
+
+  // Normalize legacy category names stored in localStorage
+  const LEGACY_CATEGORY_MAP = {
+    'Hand made item': { type: 'Hand Made Items', defaultSubType: 'Handlooms' },
+    'Moter Machanic': { type: 'Motor Mechanic', defaultSubType: 'Cars' },
+    'Rental/Hire Vehicle': { type: 'Rental Services', defaultSubType: 'Vehicles' },
+    'Beautician': { type: 'Beauticians' },
+    'Building & Construction': { type: 'Building & Constructions' },
+    'Cleaning Services': { type: 'Cleaning services' },
+    "Cultural & Entertainment's": { type: 'Cultural & Entertainment' },
+    'Drivers': { type: 'Drivers/ Machine Operators' },
+    'Electrical & Electrician': { type: 'Electrical & Electrician services' },
+    'labor Industry': { type: 'Labor Industry' },
+    'Makan malik Number': { type: 'Makaan Malik ka contact Number' },
+    'Marriage': { type: 'marriages & Party' },
+    'Medical Services': { type: 'Medical services' },
+    'Business Advertisements': { type: 'Small Business Advertisements' },
+    'Swayam Sewi Sansthan NGO- Trust': { type: 'NGO/TRUST/Samaj Sewak/CSC' }
+  };
+
+  const normalizeBusinessRecord = (b) => {
+    if (!b || !b.type) return b;
+    const mapped = LEGACY_CATEGORY_MAP[b.type];
+    if (!mapped) return b;
+    return {
+      ...b,
+      type: mapped.type,
+      subType: b.subType || mapped.defaultSubType || ''
+    };
+  };
 
   // Helper: Get Businesses from LocalStorage
   const getStoredBusinesses = () => {
@@ -587,7 +842,9 @@ document.addEventListener('DOMContentLoaded', () => {
       return initialBusinesses;
     }
     try {
-      return JSON.parse(data);
+      const parsed = JSON.parse(data);
+      if (!Array.isArray(parsed)) return initialBusinesses;
+      return parsed.map(normalizeBusinessRecord);
     } catch (e) {
       return initialBusinesses;
     }
@@ -652,7 +909,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const matchesSearch = b.name.toLowerCase().includes(searchTerm) ||
                             b.owner.toLowerCase().includes(searchTerm) ||
                             b.address.toLowerCase().includes(searchTerm) ||
-                            b.phone.toLowerCase().includes(searchTerm);
+                            b.phone.toLowerCase().includes(searchTerm) ||
+                            (b.type && b.type.toLowerCase().includes(searchTerm)) ||
+                            (b.subType && b.subType.toLowerCase().includes(searchTerm));
       const matchesCategory = selectedCategory === 'ALL' || b.type === selectedCategory;
       return matchesSearch && matchesCategory;
     });
@@ -685,6 +944,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <i data-lucide="tag" style="width: 12px; height: 12px;"></i>
             ${escapeHtml(biz.type)}
           </span>
+          ${biz.subType ? `<div class="biz-subcat-label">&rarr; ${escapeHtml(biz.subType)}</div>` : ''}
         </td>
         <td style="padding: 16px 20px;">
           <div style="font-size: 0.88rem; color: #fff;">${escapeHtml(biz.phone)}</div>
@@ -739,6 +999,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnOpenAddModal) {
     btnOpenAddModal.addEventListener('click', () => {
       if (bizRegForm) bizRegForm.reset();
+      resetSubtypePicker();
       if (editingBizId) editingBizId.value = '';
       if (formModalTitle) formModalTitle.innerHTML = `<i data-lucide="store" style="width: 22px; height: 22px;"></i> Register New Shop / Business`;
       if (bizFormModal) bizFormModal.style.display = 'block';
@@ -754,7 +1015,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('biz-name').value = target.name;
     document.getElementById('biz-owner').value = target.owner;
-    document.getElementById('biz-type').value = target.type;
+    if (bizTypeSelect) bizTypeSelect.value = target.type;
+    openSubtypePicker(target.type, target.subType || '');
     document.getElementById('biz-email').value = target.email;
     document.getElementById('biz-phone').value = target.phone;
     document.getElementById('biz-address').value = target.address;
@@ -769,6 +1031,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const closeBizModal = () => {
     if (bizFormModal) bizFormModal.style.display = 'none';
     if (bizRegForm) bizRegForm.reset();
+    resetSubtypePicker();
     if (editingBizId) editingBizId.value = '';
   };
 
@@ -782,7 +1045,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const name = document.getElementById('biz-name').value.trim();
       const owner = document.getElementById('biz-owner').value.trim();
-      const type = document.getElementById('biz-type').value;
+      const type = bizTypeSelect ? bizTypeSelect.value : '';
+      const subType = bizSubtypeInput ? bizSubtypeInput.value.trim() : '';
       const email = document.getElementById('biz-email').value.trim();
       const phone = document.getElementById('biz-phone').value.trim();
       const address = document.getElementById('biz-address').value.trim();
@@ -793,13 +1057,20 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
+      const subItems = BUSINESS_CATEGORIES[type] || [];
+      if (subItems.length > 0 && !subType) {
+        alert(`Please select a sub-category under "${type}".`);
+        if (bizSubtypeSearch) bizSubtypeSearch.focus();
+        return;
+      }
+
       let businesses = getStoredBusinesses();
 
       if (editId) {
         // Update existing record
         businesses = businesses.map(b => {
           if (b.id === editId) {
-            return { ...b, name, owner, type, email, phone, address };
+            return { ...b, name, owner, type, subType, email, phone, address };
           }
           return b;
         });
@@ -807,7 +1078,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Create new record
         const newBiz = {
           id: 'biz_' + Date.now(),
-          name, owner, type, email, phone, address
+          name, owner, type, subType, email, phone, address
         };
         businesses.unshift(newBiz);
       }
@@ -845,13 +1116,14 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      let csvContent = "data:text/csv;charset=utf-8,ID,Business Name,Owner Name,Business Type,Email,Phone,Address\n";
+      let csvContent = "data:text/csv;charset=utf-8,ID,Business Name,Owner Name,Business Type,Sub-Category,Email,Phone,Address\n";
       businesses.forEach(b => {
         const row = [
           `"${b.id}"`,
           `"${b.name.replace(/"/g, '""')}"`,
           `"${b.owner.replace(/"/g, '""')}"`,
           `"${b.type.replace(/"/g, '""')}"`,
+          `"${(b.subType || '').replace(/"/g, '""')}"`,
           `"${b.email.replace(/"/g, '""')}"`,
           `"${b.phone.replace(/"/g, '""')}"`,
           `"${b.address.replace(/"/g, '""')}"`
@@ -871,6 +1143,227 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Run Auth Check on page load
   checkAdminAuth();
+
+  // 12b. Home Page Business Directory Dashboard
+  const homeDashBtn = document.getElementById('home-dashboard-btn');
+  const homeDashModal = document.getElementById('home-dashboard-modal');
+  const homeDashClose = document.getElementById('home-dash-close');
+  const homeDashSearch = document.getElementById('home-dash-search');
+  const homeDashCategories = document.getElementById('home-dash-categories');
+  const homeDashSubtypeSection = document.getElementById('home-dash-subtype-section');
+  const homeDashActiveCatName = document.getElementById('home-dash-active-cat-name');
+  const homeDashAllSubBtn = document.getElementById('home-dash-all-sub-btn');
+  const homeDashSubSearch = document.getElementById('home-dash-sub-search');
+  const homeDashSubtypes = document.getElementById('home-dash-subtypes');
+  const homeDashResults = document.getElementById('home-dash-results');
+  const homeDashResultCount = document.getElementById('home-dash-result-count');
+  const homeDashFilterSummary = document.getElementById('home-dash-filter-summary');
+
+  if (homeDashBtn && homeDashModal) {
+    let selectedHomeCategory = 'ALL';
+    let selectedHomeSubType = '';
+
+    const renderHomeDashResults = () => {
+      if (!homeDashResults) return;
+      const businesses = getStoredBusinesses();
+      const query = homeDashSearch ? homeDashSearch.value.toLowerCase().trim() : '';
+
+      const filtered = businesses.filter(b => {
+        const bType = (b.type || '').trim().toLowerCase();
+        const bSubType = (b.subType || '').trim().toLowerCase();
+        const matchesCategory = selectedHomeCategory === 'ALL' || bType === selectedHomeCategory.trim().toLowerCase();
+        const matchesSubType = !selectedHomeSubType || bSubType === selectedHomeSubType.trim().toLowerCase();
+        const matchesSearch = !query ||
+          (b.name && b.name.toLowerCase().includes(query)) ||
+          (b.owner && b.owner.toLowerCase().includes(query)) ||
+          bType.includes(query) ||
+          bSubType.includes(query) ||
+          (b.phone && b.phone.toLowerCase().includes(query)) ||
+          (b.email && b.email.toLowerCase().includes(query)) ||
+          (b.address && b.address.toLowerCase().includes(query));
+        return matchesCategory && matchesSubType && matchesSearch;
+      });
+
+      if (homeDashResultCount) homeDashResultCount.textContent = filtered.length;
+      if (homeDashFilterSummary) {
+        if (selectedHomeCategory === 'ALL') {
+          homeDashFilterSummary.textContent = 'All Categories';
+        } else if (selectedHomeSubType) {
+          homeDashFilterSummary.textContent = `${selectedHomeCategory} → ${selectedHomeSubType}`;
+        } else {
+          homeDashFilterSummary.textContent = `${selectedHomeCategory} (All Sub-Categories)`;
+        }
+      }
+
+      homeDashResults.innerHTML = '';
+
+      if (filtered.length === 0) {
+        homeDashResults.innerHTML = `
+          <div style="grid-column: 1 / -1; text-align: center; padding: 36px 16px; color: var(--text-muted); background: rgba(255,255,255,0.03); border-radius: 12px; border: 1px dashed rgba(255,255,255,0.12);">
+            <p style="color: #fff; font-weight: 600; margin-bottom: 4px;">No registered businesses found</p>
+            <p style="font-size: 0.84rem;">Try selecting another category/sub-category or clearing the search bar.</p>
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(biz => {
+        const card = document.createElement('div');
+        card.className = 'home-dash-biz-card';
+        card.innerHTML = `
+          <div>
+            <div class="home-dash-biz-name">${escapeHtml(biz.name)}</div>
+            <div class="home-dash-biz-owner">Owner: ${escapeHtml(biz.owner)}</div>
+          </div>
+          <div>
+            <span class="biz-cat-badge">
+              <i data-lucide="tag" style="width: 12px; height: 12px;"></i>
+              ${escapeHtml(biz.type)}
+            </span>
+            ${biz.subType ? `<div class="biz-subcat-label">&rarr; ${escapeHtml(biz.subType)}</div>` : ''}
+          </div>
+          <div class="home-dash-biz-meta">
+            <div><strong style="color: #fff;">Phone:</strong> ${escapeHtml(biz.phone)}</div>
+            <div><strong style="color: #fff;">Email:</strong> ${escapeHtml(biz.email)}</div>
+            <div><strong style="color: #fff;">Address:</strong> ${escapeHtml(biz.address)}</div>
+          </div>
+        `;
+        homeDashResults.appendChild(card);
+      });
+
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    };
+
+    const renderHomeDashSubtypes = () => {
+      if (!homeDashSubtypeSection || !homeDashSubtypes) return;
+      if (selectedHomeCategory === 'ALL') {
+        homeDashSubtypeSection.style.display = 'none';
+        return;
+      }
+
+      homeDashSubtypeSection.style.display = 'block';
+      if (homeDashActiveCatName) homeDashActiveCatName.textContent = selectedHomeCategory;
+      if (homeDashAllSubBtn) {
+        homeDashAllSubBtn.classList.toggle('active', !selectedHomeSubType);
+      }
+
+      const subItems = BUSINESS_CATEGORIES[selectedHomeCategory] || [];
+      const subQuery = homeDashSubSearch ? homeDashSubSearch.value.toLowerCase().trim() : '';
+      homeDashSubtypes.innerHTML = '';
+
+      if (subItems.length === 0) {
+        homeDashSubtypes.innerHTML = '<div class="subtype-empty">No sub-categories under this category. Showing all listings in this category.</div>';
+        return;
+      }
+
+      const filteredSubs = subItems.filter(item => item.toLowerCase().includes(subQuery));
+      if (filteredSubs.length === 0) {
+        homeDashSubtypes.innerHTML = '<div class="subtype-empty">No matching sub-category found.</div>';
+        return;
+      }
+
+      filteredSubs.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'subtype-item' + (selectedHomeSubType === item ? ' active' : '');
+        btn.textContent = item;
+        btn.addEventListener('click', () => {
+          selectedHomeSubType = item;
+          renderHomeDashSubtypes();
+          renderHomeDashResults();
+        });
+        homeDashSubtypes.appendChild(btn);
+      });
+    };
+
+    const renderHomeDashCategories = () => {
+      if (!homeDashCategories) return;
+      const categories = Object.keys(BUSINESS_CATEGORIES);
+      homeDashCategories.innerHTML = '';
+
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = 'home-dash-cat-btn' + (selectedHomeCategory === 'ALL' ? ' active' : '');
+      allBtn.textContent = `All Categories (${categories.length})`;
+      allBtn.addEventListener('click', () => {
+        selectedHomeCategory = 'ALL';
+        selectedHomeSubType = '';
+        if (homeDashSubSearch) homeDashSubSearch.value = '';
+        renderHomeDashCategories();
+        renderHomeDashSubtypes();
+        renderHomeDashResults();
+      });
+      homeDashCategories.appendChild(allBtn);
+
+      categories.forEach((cat, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'home-dash-cat-btn' + (selectedHomeCategory === cat ? ' active' : '');
+        btn.textContent = `${idx + 1}. ${cat}`;
+        btn.addEventListener('click', () => {
+          selectedHomeCategory = cat;
+          selectedHomeSubType = '';
+          if (homeDashSubSearch) {
+            homeDashSubSearch.value = '';
+            homeDashSubSearch.placeholder = `Search in ${cat}...`;
+          }
+          renderHomeDashCategories();
+          renderHomeDashSubtypes();
+          renderHomeDashResults();
+          if (homeDashSubtypeSection) {
+            homeDashSubtypeSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        });
+        homeDashCategories.appendChild(btn);
+      });
+    };
+
+    const openHomeDashboard = () => {
+      homeDashModal.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+      renderHomeDashCategories();
+      renderHomeDashSubtypes();
+      renderHomeDashResults();
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    };
+
+    const closeHomeDashboard = () => {
+      homeDashModal.style.display = 'none';
+      document.body.style.overflow = '';
+    };
+
+    homeDashBtn.addEventListener('click', openHomeDashboard);
+    if (homeDashClose) homeDashClose.addEventListener('click', closeHomeDashboard);
+    homeDashModal.addEventListener('click', (e) => {
+      if (e.target === homeDashModal) closeHomeDashboard();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && homeDashModal.style.display === 'flex') {
+        closeHomeDashboard();
+      }
+    });
+
+    if (homeDashAllSubBtn) {
+      homeDashAllSubBtn.addEventListener('click', () => {
+        selectedHomeSubType = '';
+        renderHomeDashSubtypes();
+        renderHomeDashResults();
+      });
+    }
+
+    if (homeDashSearch) {
+      homeDashSearch.addEventListener('input', renderHomeDashResults);
+    }
+    if (homeDashSubSearch) {
+      homeDashSubSearch.addEventListener('input', renderHomeDashSubtypes);
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'hathhunar_businesses' && homeDashModal.style.display === 'flex') {
+        renderHomeDashResults();
+      }
+    });
+  }
 
   // 13. User Session & Mandatory Auth Gate
   const getUserSession = () => {

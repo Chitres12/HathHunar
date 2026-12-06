@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23070b13%22/><text y=%2270%22 x=%2220%22 font-size=%2260%22 font-family=%22Outfit%22 font-weight=%22800%22 fill=%22%23F59E0B%22>H</text></svg>">
 
   <!-- Core Stylesheet with Cache Buster -->
-  <link rel="stylesheet" href="style.css?v=18.0">
+  <link rel="stylesheet" href="style.css?v=21.0">
 
   <!-- Admin Design Overrides -->
   <style>
@@ -192,28 +192,25 @@
               <label for="biz-type" class="form-label">Business Type <span style="color: #ef4444;">*</span></label>
               <select id="biz-type" class="form-input select-dropdown" required style="cursor: pointer;">
                 <option value="" disabled selected>-- Select Business Type --</option>
-                <option value="Beautician">Beautician</option>
-                <option value="Building & Construction">Building & Construction</option>
-                <option value="Cleaning Services">Cleaning Services</option>
-                <option value="Cultural & Entertainment's">Cultural & Entertainment's</option>
-                <option value="Drivers">Drivers</option>
-                <option value="Education">Education</option>
-                <option value="Electrical & Electrician">Electrical & Electrician</option>
-                <option value="Farmers">Farmers</option>
-                <option value="Food Industry">Food Industry</option>
-                <option value="labor Industry">labor Industry</option>
-                <option value="Hand made item">Hand made item</option>
-                <option value="Makan malik Number">Makan malik Number</option>
-                <option value="Marriage">Marriage</option>
-                <option value="Medical Services">Medical Services</option>
-                <option value="Moter Machanic">Moter Machanic</option>
-                <option value="Rental Services">Rental Services</option>
-                <option value="Rental/Hire Vehicle">Rental/Hire Vehicle</option>
-                <option value="Security Services">Security Services</option>
-                <option value="Business Advertisements">Business Advertisements</option>
-                <option value="Swayam Sewi Sansthan NGO- Trust">Swayam Sewi Sansthan NGO- Trust</option>
-                <option value="Shops">Shops</option>
               </select>
+            </div>
+
+            <!-- Sub-Category Selection (Opens dynamically when a Business Type is selected) -->
+            <div class="form-group" id="biz-subtype-group" style="grid-column: 1 / -1; display: none;">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
+                <label class="form-label" style="margin-bottom: 0;">
+                  Select Sub-Category (<span id="biz-subtype-category-label" style="color: var(--secondary);"></span>) <span id="biz-subtype-required-star" style="color: #ef4444;">*</span>
+                </label>
+                <span id="biz-subtype-selected-badge" class="biz-cat-badge" style="display: none;"></span>
+              </div>
+              <div class="subtype-picker-box">
+                <div class="subtype-search-wrap">
+                  <i data-lucide="search" style="width: 16px; height: 16px; color: var(--text-muted); flex-shrink: 0;"></i>
+                  <input type="text" id="biz-subtype-search" class="subtype-search-input" placeholder="Search sub-category...">
+                </div>
+                <div id="biz-subtype-list" class="subtype-list"></div>
+              </div>
+              <input type="hidden" id="biz-subtype" value="">
             </div>
 
             <!-- Email -->
@@ -254,28 +251,7 @@
 
         <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
           <select id="admin-filter-category" class="form-input select-dropdown" style="padding: 10px 16px; font-size: 0.88rem; width: auto; min-width: 220px; background: rgba(0,0,0,0.3);">
-            <option value="ALL">All Categories (21 Types)</option>
-            <option value="Beautician">Beautician</option>
-            <option value="Building & Construction">Building & Construction</option>
-            <option value="Cleaning Services">Cleaning Services</option>
-            <option value="Cultural & Entertainment's">Cultural & Entertainment's</option>
-            <option value="Drivers">Drivers</option>
-            <option value="Education">Education</option>
-            <option value="Electrical & Electrician">Electrical & Electrician</option>
-            <option value="Farmers">Farmers</option>
-            <option value="Food Industry">Food Industry</option>
-            <option value="labor Industry">labor Industry</option>
-            <option value="Hand made item">Hand made item</option>
-            <option value="Makan malik Number">Makan malik Number</option>
-            <option value="Marriage">Marriage</option>
-            <option value="Medical Services">Medical Services</option>
-            <option value="Moter Machanic">Moter Machanic</option>
-            <option value="Rental Services">Rental Services</option>
-            <option value="Rental/Hire Vehicle">Rental/Hire Vehicle</option>
-            <option value="Security Services">Security Services</option>
-            <option value="Business Advertisements">Business Advertisements</option>
-            <option value="Swayam Sewi Sansthan NGO- Trust">Swayam Sewi Sansthan NGO- Trust</option>
-            <option value="Shops">Shops</option>
+            <option value="ALL">All Categories</option>
           </select>
 
           <button class="btn btn-secondary" id="btn-export-csv" style="padding: 10px 16px; font-size: 0.88rem;" title="Download Business Records">
@@ -368,6 +344,6 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   
   <!-- Interactive Operations Script with Cache Buster -->
-  <script src="main.js?v=18.0"></script>
+  <script src="main.js?v=21.0"></script>
 </body>
 </html>
