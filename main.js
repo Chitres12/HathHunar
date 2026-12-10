@@ -1524,13 +1524,6 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const openHomeDashboard = () => {
-      const user = typeof getUserSession === 'function' ? getUserSession() : null;
-      if (!user || !user.email) {
-        if (confirm('Please sign in or register to open the Business Directory Dashboard. Go to Login / Sign Up?')) {
-          window.location.href = 'login.html';
-        }
-        return;
-      }
       homeDashModal.style.display = 'flex';
       document.body.style.overflow = 'hidden';
       renderHomeDashCategories();
@@ -1577,7 +1570,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 13. User Session & On-Action Auth Gate (Browse freely, login when using features)
+  // 13. User Session (Optional Login - All public features open to visitors)
   const getUserSession = () => {
     try {
       const data = localStorage.getItem('hathhunar_user');
@@ -1587,31 +1580,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  const checkProtectedPagesAuth = () => {
-    const currentPath = window.location.pathname.toLowerCase();
-    const isProtectedPage = currentPath.includes('upload.html');
-    if (isProtectedPage) {
-      const user = getUserSession();
-      if (!user || !user.email) {
-        window.location.href = 'login.html';
-      }
+  const getGuestOrUserId = () => {
+    const user = getUserSession();
+    if (user && user.email) return user.email.toLowerCase().trim();
+    let guestId = localStorage.getItem('hathhunar_guest_id');
+    if (!guestId) {
+      guestId = 'guest_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      localStorage.setItem('hathhunar_guest_id', guestId);
     }
+    return guestId;
   };
-
-  checkProtectedPagesAuth();
-
-  // Gate Upload Desk nav links when user is not signed in
-  document.querySelectorAll('a[href="upload.html"]').forEach(link => {
-    link.addEventListener('click', (e) => {
-      const user = getUserSession();
-      if (!user || !user.email) {
-        e.preventDefault();
-        if (confirm('Please sign in or register to upload brand posts. Go to Login / Sign Up?')) {
-          window.location.href = 'login.html';
-        }
-      }
-    });
-  });
 
   const renderNavbarUserStatus = () => {
     const navMenu = document.getElementById('nav-menu');
@@ -1730,9 +1708,8 @@ document.addEventListener('DOMContentLoaded', () => {
     card.className = 'social-feed-card fade-in-up';
     card.setAttribute('data-post-id', post._id);
 
-    const user = getUserSession();
-    const userEmail = user ? user.email.toLowerCase() : '';
-    const isLikedByUser = userEmail && post.likedBy && post.likedBy.includes(userEmail);
+    const actorId = getGuestOrUserId();
+    const isLikedByUser = actorId && post.likedBy && post.likedBy.includes(actorId);
 
     const firstLetter = post.company ? post.company.charAt(0).toUpperCase() : 'H';
     const comments = post.comments || [];
@@ -1782,7 +1759,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <!-- Rendered dynamically -->
         </div>
         <form class="comment-input-box" data-id="${post._id}">
-          <input type="text" class="comment-input" placeholder="${user ? 'Add a comment...' : 'Sign in to comment...'}" required>
+          <input type="text" class="comment-input" placeholder="Add a comment..." required>
           <button type="submit" class="comment-submit-btn">Post</button>
         </form>
       </div>
@@ -1797,17 +1774,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const commentForm = card.querySelector('.comment-input-box');
     const commentInput = commentForm.querySelector('.comment-input');
-    if (commentInput) {
-      commentInput.addEventListener('focus', () => {
-        const currentUser = getUserSession();
-        if (!currentUser || !currentUser.email) {
-          commentInput.blur();
-          if (confirm('Please sign in or register to post comments! Go to Login / Sign Up?')) {
-            window.location.href = 'login.html';
-          }
-        }
-      });
-    }
     commentForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const text = commentInput.value.trim();
@@ -1866,13 +1832,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const handleLike = async (postId, buttonElem) => {
-    const user = getUserSession();
-    if (!user || !user.email) {
-      if (confirm('Please sign in or create a free account to like and support brand posts! Go to Login?')) {
-        window.location.href = 'login.html';
-      }
-      return;
-    }
+    const actorId = getGuestOrUserId();
 
     const countElem = buttonElem.querySelector('.like-count');
     let currentLikes = parseInt(countElem.textContent, 10) || 0;
@@ -1891,7 +1851,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const res = await fetch(`/api/posts/${postId}/like`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userEmail: user.email })
+        body: JSON.stringify({ userEmail: actorId })
       });
       const data = await res.json();
       if (data.success && data.likes !== undefined) {
@@ -1909,12 +1869,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const handleComment = async (postId, text, cardElem) => {
     const user = getUserSession();
-    if (!user || !user.name) {
-      if (confirm('Please sign in or create an account to post comments! Go to Login?')) {
-        window.location.href = 'login.html';
-      }
-      return;
-    }
+    const authorName = (user && user.name) ? user.name : 'Community Visitor';
 
     const commentCountElem = cardElem.querySelector('.comment-count');
 
@@ -1922,7 +1877,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const res = await fetch(`/api/posts/${postId}/comment`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ author: user.name, text })
+        body: JSON.stringify({ author: authorName, text })
       });
       const data = await res.json();
       if (data.success && data.comments) {
