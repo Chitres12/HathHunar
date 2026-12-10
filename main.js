@@ -580,15 +580,22 @@ document.addEventListener('DOMContentLoaded', () => {
     ],
     'Electrical & Electrician services': [
       'General electrician', 'House wiring/Wiring man', 'Line Man', 'Cable TV Operators',
-      'TV', 'CCTV', 'Washing Machine', 'AC', 'Computer/Laptop',
-      'Audio/Video Editor Mobile', 'Electric Motor Repair', 'Refrigerator', 'Inverter', 'Geysers'
+      'TV Repair & Service', 'TV Showroom', 'CCTV Installation & Repair',
+      'Washing Machine Repair', 'Washing Machine Showroom', 'AC Repair & Service', 'AC Showroom',
+      'Computer/Laptop Repair', 'Computer/Laptop Showroom', 'Audio/Video Editor Mobile',
+      'Mobile Repair & Showroom', 'Electric Motor Repair', 'Refrigerator Repair',
+      'Refrigerator Showroom', 'Inverter & Battery Repair', 'Inverter & Battery Showroom',
+      'Geysers Repair & Installation'
     ],
     'Motor Mechanic': [
-      'Bikes', 'Cars', 'Buses', 'Trucks', 'Tractor', 'JCB', 'Heavy Vehicles', 'Fitters'
+      'Bike Repair', 'Bike Showroom', 'Car Repair', 'Car Showroom',
+      'Bus Repair', 'Bus Showroom', 'Truck Repair', 'Truck Showroom',
+      'Tractor Repair', 'Tractor Showroom', 'JCB Repair', 'JCB Showroom',
+      'Heavy Vehicles Repair', 'Heavy Vehicles Showroom', 'Fitters'
     ],
     'Drivers/ Machine Operators': [
-      'Personal Drivers', 'Cars', 'Buses', 'Tractor', 'Trucks',
-      'Heavy Vehicles Drivers', 'Machine Operators', 'Ambulance Divers'
+      'Personal Drivers', 'Car Drivers', 'Bus Drivers', 'Tractor Drivers', 'Truck Drivers',
+      'Heavy Vehicles Drivers', 'Machine Operators', 'Ambulance Drivers'
     ],
     'Farmers': [
       'Farmer labor', 'Seeds', 'Fertilizer', 'Pesticide', 'Fishing', 'Poultry Farm',
@@ -787,7 +794,7 @@ document.addEventListener('DOMContentLoaded', () => {
       name: 'Prayagraj Motors & Repair',
       owner: 'Amitabh Sharma',
       type: 'Motor Mechanic',
-      subType: 'Cars',
+      subType: 'Car Repair',
       email: 'prayag.motors@yahoo.com',
       phone: '+91 94152 67890',
       address: 'Plot 45, GT Road, Naini, Prayagraj, UP'
@@ -807,7 +814,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Normalize legacy category names stored in localStorage
   const LEGACY_CATEGORY_MAP = {
     'Hand made item': { type: 'Hand Made Items', defaultSubType: 'Handlooms' },
-    'Moter Machanic': { type: 'Motor Mechanic', defaultSubType: 'Cars' },
+    'Moter Machanic': { type: 'Motor Mechanic', defaultSubType: 'Car Repair' },
     'Rental/Hire Vehicle': { type: 'Rental Services', defaultSubType: 'Vehicles' },
     'Beautician': { type: 'Beauticians' },
     'Building & Construction': { type: 'Building & Constructions' },
@@ -936,7 +943,7 @@ document.addEventListener('DOMContentLoaded', () => {
       tr.innerHTML = `
         <td style="padding: 16px 20px; color: var(--text-muted); font-weight: 600;">${idx + 1}</td>
         <td style="padding: 16px 20px;">
-          <div style="font-weight: 600; color: #fff; font-size: 0.98rem;">${escapeHtml(biz.name)}</div>
+          <div style="font-weight: 600; color: var(--text-primary); font-size: 0.98rem;">${escapeHtml(biz.name)}</div>
           <div style="font-size: 0.82rem; color: var(--text-secondary);">Owner: ${escapeHtml(biz.owner)}</div>
         </td>
         <td style="padding: 16px 20px;">
@@ -947,7 +954,7 @@ document.addEventListener('DOMContentLoaded', () => {
           ${biz.subType ? `<div class="biz-subcat-label">&rarr; ${escapeHtml(biz.subType)}</div>` : ''}
         </td>
         <td style="padding: 16px 20px;">
-          <div style="font-size: 0.88rem; color: #fff;">${escapeHtml(biz.phone)}</div>
+          <div style="font-size: 0.88rem; color: var(--text-primary);">${escapeHtml(biz.phone)}</div>
           <div style="font-size: 0.8rem; color: var(--text-secondary);">${escapeHtml(biz.email)}</div>
         </td>
         <td style="padding: 16px 20px; font-size: 0.85rem; color: var(--text-secondary); max-width: 250px;">
@@ -1199,8 +1206,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (filtered.length === 0) {
         homeDashResults.innerHTML = `
-          <div style="grid-column: 1 / -1; text-align: center; padding: 36px 16px; color: var(--text-muted); background: rgba(255,255,255,0.03); border-radius: 12px; border: 1px dashed rgba(255,255,255,0.12);">
-            <p style="color: #fff; font-weight: 600; margin-bottom: 4px;">No registered businesses found</p>
+          <div style="grid-column: 1 / -1; text-align: center; padding: 36px 16px; color: var(--text-muted); background: #f8fafc; border-radius: 12px; border: 1px dashed #cbd5e1;">
+            <p style="color: var(--text-primary); font-weight: 600; margin-bottom: 4px;">No registered businesses found</p>
             <p style="font-size: 0.84rem;">Try selecting another category/sub-category or clearing the search bar.</p>
           </div>
         `;
@@ -1223,9 +1230,9 @@ document.addEventListener('DOMContentLoaded', () => {
             ${biz.subType ? `<div class="biz-subcat-label">&rarr; ${escapeHtml(biz.subType)}</div>` : ''}
           </div>
           <div class="home-dash-biz-meta">
-            <div><strong style="color: #fff;">Phone:</strong> ${escapeHtml(biz.phone)}</div>
-            <div><strong style="color: #fff;">Email:</strong> ${escapeHtml(biz.email)}</div>
-            <div><strong style="color: #fff;">Address:</strong> ${escapeHtml(biz.address)}</div>
+            <div><strong style="color: var(--text-primary);">Phone:</strong> ${escapeHtml(biz.phone)}</div>
+            <div><strong style="color: var(--text-primary);">Email:</strong> ${escapeHtml(biz.email)}</div>
+            <div><strong style="color: var(--text-primary);">Address:</strong> ${escapeHtml(biz.address)}</div>
           </div>
         `;
         homeDashResults.appendChild(card);
@@ -1262,11 +1269,37 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
+      const catIconMap = {
+        'Hand Made Items': 'palette',
+        'Building & Constructions': 'hard-hat',
+        'Labor Industry': 'factory',
+        'Cleaning services': 'sparkles',
+        'Electrical & Electrician services': 'zap',
+        'Motor Mechanic': 'wrench',
+        'Drivers/ Machine Operators': 'car',
+        'Farmers': 'sprout',
+        'Security Services': 'shield-check',
+        'Beauticians': 'scissors',
+        'Education': 'graduation-cap',
+        'Cultural & Entertainment': 'music',
+        'Food Industry': 'utensils',
+        'marriages & Party': 'heart',
+        'Advocates': 'scale',
+        'Medical services': 'heart-pulse',
+        'Rental Services': 'key',
+        'Makaan Malik ka contact Number': 'home',
+        'NGO/TRUST/Samaj Sewak/CSC': 'heart-handshake',
+        'Small Business Advertisements': 'megaphone',
+        'Vehicles for Party': 'bus',
+        'Shops': 'store'
+      };
+      const catIcon = catIconMap[selectedHomeCategory] || 'tag';
+
       filteredSubs.forEach(item => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'subtype-item' + (selectedHomeSubType === item ? ' active' : '');
-        btn.textContent = item;
+        btn.innerHTML = `<i data-lucide="${catIcon}" style="width: 14px; height: 14px; flex-shrink: 0;"></i><span>${escapeHtml(item)}</span>`;
         btn.addEventListener('click', () => {
           selectedHomeSubType = item;
           renderHomeDashSubtypes();
@@ -1274,6 +1307,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         homeDashSubtypes.appendChild(btn);
       });
+      if (typeof lucide !== 'undefined') lucide.createIcons();
     };
 
     const renderHomeDashCategories = () => {
@@ -1281,10 +1315,35 @@ document.addEventListener('DOMContentLoaded', () => {
       const categories = Object.keys(BUSINESS_CATEGORIES);
       homeDashCategories.innerHTML = '';
 
+      const catIconMap = {
+        'Hand Made Items': 'palette',
+        'Building & Constructions': 'hard-hat',
+        'Labor Industry': 'factory',
+        'Cleaning services': 'sparkles',
+        'Electrical & Electrician services': 'zap',
+        'Motor Mechanic': 'wrench',
+        'Drivers/ Machine Operators': 'car',
+        'Farmers': 'sprout',
+        'Security Services': 'shield-check',
+        'Beauticians': 'scissors',
+        'Education': 'graduation-cap',
+        'Cultural & Entertainment': 'music',
+        'Food Industry': 'utensils',
+        'marriages & Party': 'heart',
+        'Advocates': 'scale',
+        'Medical services': 'heart-pulse',
+        'Rental Services': 'key',
+        'Makaan Malik ka contact Number': 'home',
+        'NGO/TRUST/Samaj Sewak/CSC': 'heart-handshake',
+        'Small Business Advertisements': 'megaphone',
+        'Vehicles for Party': 'bus',
+        'Shops': 'store'
+      };
+
       const allBtn = document.createElement('button');
       allBtn.type = 'button';
       allBtn.className = 'home-dash-cat-btn' + (selectedHomeCategory === 'ALL' ? ' active' : '');
-      allBtn.textContent = `All Categories (${categories.length})`;
+      allBtn.innerHTML = `<span class="home-dash-cat-icon"><i data-lucide="layout-grid" style="width: 16px; height: 16px;"></i></span><span>All Categories (${categories.length})</span>`;
       allBtn.addEventListener('click', () => {
         selectedHomeCategory = 'ALL';
         selectedHomeSubType = '';
@@ -1299,7 +1358,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'home-dash-cat-btn' + (selectedHomeCategory === cat ? ' active' : '');
-        btn.textContent = `${idx + 1}. ${cat}`;
+        const iconName = catIconMap[cat] || 'briefcase';
+        btn.innerHTML = `<span class="home-dash-cat-icon"><i data-lucide="${iconName}" style="width: 16px; height: 16px;"></i></span><span>${idx + 1}. ${escapeHtml(cat)}</span>`;
         btn.addEventListener('click', () => {
           selectedHomeCategory = cat;
           selectedHomeSubType = '';
@@ -1316,9 +1376,17 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         homeDashCategories.appendChild(btn);
       });
+      if (typeof lucide !== 'undefined') lucide.createIcons();
     };
 
     const openHomeDashboard = () => {
+      const user = typeof getUserSession === 'function' ? getUserSession() : null;
+      if (!user || !user.email) {
+        if (confirm('Please sign in or register to open the Business Directory Dashboard. Go to Login / Sign Up?')) {
+          window.location.href = 'login.html';
+        }
+        return;
+      }
       homeDashModal.style.display = 'flex';
       document.body.style.overflow = 'hidden';
       renderHomeDashCategories();
@@ -1365,7 +1433,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 13. User Session & Mandatory Auth Gate
+  // 13. User Session & On-Action Auth Gate (Browse freely, login when using features)
   const getUserSession = () => {
     try {
       const data = localStorage.getItem('hathhunar_user');
@@ -1375,10 +1443,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  const checkMandatoryAuth = () => {
+  const checkProtectedPagesAuth = () => {
     const currentPath = window.location.pathname.toLowerCase();
-    const isLoginPage = currentPath.includes('login.html');
-    if (!isLoginPage) {
+    const isProtectedPage = currentPath.includes('upload.html');
+    if (isProtectedPage) {
       const user = getUserSession();
       if (!user || !user.email) {
         window.location.href = 'login.html';
@@ -1386,7 +1454,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  checkMandatoryAuth();
+  checkProtectedPagesAuth();
+
+  // Gate Upload Desk nav links when user is not signed in
+  document.querySelectorAll('a[href="upload.html"]').forEach(link => {
+    link.addEventListener('click', (e) => {
+      const user = getUserSession();
+      if (!user || !user.email) {
+        e.preventDefault();
+        if (confirm('Please sign in or register to upload brand posts. Go to Login / Sign Up?')) {
+          window.location.href = 'login.html';
+        }
+      }
+    });
+  });
 
   const renderNavbarUserStatus = () => {
     const navMenu = document.getElementById('nav-menu');
@@ -1403,8 +1484,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (user && user.name) {
       authLi.innerHTML = `
         <div style="display: flex; align-items: center; gap: 8px;">
-          <span style="font-weight: 700; color: var(--primary); font-size: 0.9rem;">👤 ${escapeHtml(user.name)}</span>
-          <button id="btn-user-logout" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 4px 10px; border-radius: 12px; font-size: 0.78rem; cursor: pointer;">Logout</button>
+          <span style="font-weight: 700; color: #ffffff; font-size: 0.9rem; text-shadow: 0 1px 2px rgba(0,0,0,0.2);">👤 ${escapeHtml(user.name)}</span>
+          <button id="btn-user-logout" style="background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.45); color: #ffffff; padding: 4px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 600; cursor: pointer;">Logout</button>
         </div>
       `;
       const logoutBtn = document.getElementById('btn-user-logout');
@@ -1415,7 +1496,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       }
     } else {
-      authLi.innerHTML = `<a href="login.html" class="nav-link" style="color: var(--primary); font-weight: 700;">Sign In / Join</a>`;
+      authLi.innerHTML = `<a href="login.html" class="nav-link" style="color: #ffffff; font-weight: 700;">Sign In / Join</a>`;
     }
   };
 
@@ -1450,7 +1531,7 @@ document.addEventListener('DOMContentLoaded', () => {
       socialFeedContainer.innerHTML = `
         <div style="text-align: center; padding: 40px; background: rgba(15, 23, 42, 0.6); border-radius: 16px; border: 1px dashed rgba(255,255,255,0.15);">
           <i data-lucide="image" style="width: 48px; height: 48px; color: var(--primary); margin-bottom: 12px; display: inline-block;"></i>
-          <h3 style="font-size: 1.2rem; color: #fff; margin-bottom: 6px;">No Active Brand Posts</h3>
+          <h3 style="font-size: 1.2rem; color: var(--text-primary); margin-bottom: 6px;">No Active Brand Posts</h3>
           <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 16px;">Be the first local Prayagraj brand to upload and showcase your assets!</p>
           <a href="upload.html" class="btn btn-primary" style="padding: 8px 20px; font-size: 0.88rem;">Upload Brand Asset</a>
         </div>
@@ -1528,7 +1609,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div style="display: flex; align-items: center; gap: 12px;">
           <div class="social-card-avatar">${firstLetter}</div>
           <div>
-            <div style="font-weight: 700; color: #fff; font-size: 1rem; line-height: 1.2;">${escapeHtml(post.company)}</div>
+            <div style="font-weight: 700; color: var(--text-primary); font-size: 1rem; line-height: 1.2;">${escapeHtml(post.company)}</div>
             <div style="font-size: 0.78rem; color: var(--text-secondary);">Prayagraj • ${timeAgoStr}</div>
           </div>
         </div>
