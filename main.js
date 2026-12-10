@@ -568,7 +568,9 @@ document.addEventListener('DOMContentLoaded', () => {
     'Building & Constructions': [
       'Labor', 'General Labor', 'Rajmistry', 'Painting', 'Carpenter', 'Welders',
       'Shuttering', 'Plumbers', 'Jall binding', 'POP mistry', 'Tiles Mistry',
-      'Marble mistry', 'Glass Works', 'Cement Mixer machine', 'Fabrication Works'
+      'Marble mistry', 'Glass Works', 'Cement Mixer machine', 'Fabrication Works',
+      'Interior design', 'Marbles and building material', 'Real Estate',
+      'Paint & Hardware', 'Furniture Shop'
     ],
     'Labor Industry': [
       'Factory Skilled Labor', 'Leather Industry', 'Plastic Industry', 'Iron Industry General Labor'
@@ -609,12 +611,15 @@ document.addEventListener('DOMContentLoaded', () => {
     ],
     'Beauticians': [
       'Makeup Artists', 'Bridal Makeup Artist', 'Hair cutting', 'Barbers',
-      'Dress Making', 'Spa', 'Massager', 'Tattoo Artists', 'Gym Trainer', 'Personal Gym Trainer'
+      'Dress Making', 'Spa', 'Massager', 'Tattoo Artists', 'Gym Trainer', 'Personal Gym Trainer',
+      'Salon', 'Readymade Garments', 'Jewellery Shop', 'Watch Shop',
+      'Cosmetics Shop', 'Footwear Shop', 'Cloth Shop'
     ],
     'Education': [
       'Home Tutors', 'Coaching Teacher', 'Women Teacher', 'Coaching services',
       'Chartered Accountants Short and Experts', 'Type writers Experts', 'Authers',
-      'Writers', 'Sketch Artists', 'Sports Teachers', 'Architect'
+      'Writers', 'Sketch Artists', 'Sports Teachers', 'Architect',
+      'School', 'College', 'Institute', 'Book store', 'Cyber Cafe', 'Library', 'Stationary Shop'
     ],
     'Cultural & Entertainment': [
       'Akhand Ramayan Mandali', 'Sundarkand Mandali', 'Bhagwat Path Jagran Mandali',
@@ -625,7 +630,9 @@ document.addEventListener('DOMContentLoaded', () => {
     'Food Industry': [
       'Tiffin Services', 'halwai', 'chefs', 'Waiter', 'Waitress', 'Baar Tenders',
       'Kitchens Staff', 'Cooks', 'Ladies Cooks', 'House keeping', 'Tandoor Experts',
-      'Delivery Boy', 'Bekery Works', 'Catering', 'Pickle'
+      'Delivery Boy', 'Bekery Works', 'Catering', 'Pickle',
+      'Sweet Shop', 'Bakery & Cake Shop', 'Restaurant', 'Tea Stall', 'Fruit Corner',
+      'Dairy Shop', 'Meat & Chicken Shop', 'Cafe', 'Vegetable Shop', 'Kirana Wholesale'
     ],
     'marriages & Party': [
       'Paan Wala', 'Photografers', 'Stage Decorators', 'Panditji', 'Nai', 'Banjo Group',
@@ -638,7 +645,9 @@ document.addEventListener('DOMContentLoaded', () => {
       'Civil', 'Criminal', 'Family', 'Court Marriage', 'L.I.C. Agents', 'Insurance Agents'
     ],
     'Medical services': [
-      'Massage Therapists', 'Nutritionist', 'Yoga Classes', 'Health Services'
+      'Massage Therapists', 'Nutritionist', 'Yoga Classes', 'Health Services',
+      'Hospital', 'Clinic centre', 'Dental Clinic', 'Physiotherapy Centre',
+      'Panchkarma Centre', 'Medical store', 'Pathology lab', 'Optical Shop', 'Herbal Store'
     ],
     'Rental Services': [
       'Vehicles', 'Books', 'Tent House'
@@ -649,7 +658,8 @@ document.addEventListener('DOMContentLoaded', () => {
     ],
     'NGO/TRUST/Samaj Sewak/CSC': [],
     'Small Business Advertisements': [
-      'Party Planners', 'Packers & Movers', 'Event Manager', 'Street Vendors', 'Courier Services'
+      'Party Planners', 'Packers & Movers', 'Event Manager', 'Street Vendors', 'Courier Services',
+      'Digital marketing Agency', 'Advertising Agency', 'Flex Printing', 'Consultancy', 'Insurance Agency'
     ],
     'Vehicles for Party': [
       'Buses Ac/Non Ac', 'Cars AC/NonAC', 'Bolero', 'Scorpio', 'Suv', 'Tavera', 'Innova',
@@ -689,11 +699,24 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   populateCategoryDropdowns();
 
-  // Sub-Category Picker Helpers
-  const updateSelectedSubtypeBadge = (subType) => {
+  // Sub-Category Picker Helpers (Supports Multiple Sub-Categories)
+  let selectedAdminSubTypes = [];
+
+  const getBusinessSubTypesList = (biz) => {
+    if (!biz) return [];
+    if (Array.isArray(biz.subTypes) && biz.subTypes.length > 0) {
+      return biz.subTypes.map(s => String(s).trim()).filter(Boolean);
+    }
+    if (biz.subType && typeof biz.subType === 'string') {
+      return biz.subType.split(',').map(s => s.trim()).filter(Boolean);
+    }
+    return [];
+  };
+
+  const updateSelectedSubtypeBadge = (subTypesArr) => {
     if (!bizSubtypeSelectedBadge) return;
-    if (subType) {
-      bizSubtypeSelectedBadge.textContent = `Selected: ${subType}`;
+    if (Array.isArray(subTypesArr) && subTypesArr.length > 0) {
+      bizSubtypeSelectedBadge.textContent = `Selected (${subTypesArr.length}): ${subTypesArr.join(', ')}`;
       bizSubtypeSelectedBadge.style.display = 'inline-flex';
     } else {
       bizSubtypeSelectedBadge.textContent = '';
@@ -705,7 +728,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!bizSubtypeList) return;
     const subItems = BUSINESS_CATEGORIES[majorCategory] || [];
     const query = filterText.toLowerCase().trim();
-    const currentSelected = bizSubtypeInput ? bizSubtypeInput.value : '';
 
     bizSubtypeList.innerHTML = '';
 
@@ -723,18 +745,24 @@ document.addEventListener('DOMContentLoaded', () => {
     filtered.forEach(item => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'subtype-item' + (item === currentSelected ? ' active' : '');
+      const isSelected = selectedAdminSubTypes.includes(item);
+      btn.className = 'subtype-item' + (isSelected ? ' active' : '');
       btn.textContent = item;
       btn.addEventListener('click', () => {
-        if (bizSubtypeInput) bizSubtypeInput.value = item;
-        updateSelectedSubtypeBadge(item);
+        if (selectedAdminSubTypes.includes(item)) {
+          selectedAdminSubTypes = selectedAdminSubTypes.filter(s => s !== item);
+        } else {
+          selectedAdminSubTypes.push(item);
+        }
+        if (bizSubtypeInput) bizSubtypeInput.value = selectedAdminSubTypes.join(', ');
+        updateSelectedSubtypeBadge(selectedAdminSubTypes);
         renderSubtypeItems(majorCategory, bizSubtypeSearch ? bizSubtypeSearch.value : '');
       });
       bizSubtypeList.appendChild(btn);
     });
   };
 
-  const openSubtypePicker = (majorCategory, preselectedSubType = '') => {
+  const openSubtypePicker = (majorCategory, preselectedSubTypes = []) => {
     if (!bizSubtypeGroup) return;
     if (!majorCategory || !Object.prototype.hasOwnProperty.call(BUSINESS_CATEGORIES, majorCategory)) {
       resetSubtypePicker();
@@ -742,25 +770,30 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const subItems = BUSINESS_CATEGORIES[majorCategory] || [];
-    if (bizSubtypeCategoryLabel) bizSubtypeCategoryLabel.textContent = majorCategory;
+    selectedAdminSubTypes = Array.isArray(preselectedSubTypes)
+      ? [...preselectedSubTypes]
+      : (preselectedSubTypes ? String(preselectedSubTypes).split(',').map(s => s.trim()).filter(Boolean) : []);
+
+    if (bizSubtypeCategoryLabel) bizSubtypeCategoryLabel.textContent = `${majorCategory} (Select one or more)`;
     if (bizSubtypeRequiredStar) bizSubtypeRequiredStar.style.display = subItems.length > 0 ? 'inline' : 'none';
-    if (bizSubtypeInput) bizSubtypeInput.value = preselectedSubType;
+    if (bizSubtypeInput) bizSubtypeInput.value = selectedAdminSubTypes.join(', ');
     if (bizSubtypeSearch) {
       bizSubtypeSearch.value = '';
       bizSubtypeSearch.placeholder = `Search in ${majorCategory}...`;
     }
-    updateSelectedSubtypeBadge(preselectedSubType);
+    updateSelectedSubtypeBadge(selectedAdminSubTypes);
     bizSubtypeGroup.style.display = 'block';
     renderSubtypeItems(majorCategory, '');
     if (typeof lucide !== 'undefined') lucide.createIcons();
   };
 
   const resetSubtypePicker = () => {
+    selectedAdminSubTypes = [];
     if (bizSubtypeGroup) bizSubtypeGroup.style.display = 'none';
     if (bizSubtypeInput) bizSubtypeInput.value = '';
     if (bizSubtypeSearch) bizSubtypeSearch.value = '';
     if (bizSubtypeList) bizSubtypeList.innerHTML = '';
-    updateSelectedSubtypeBadge('');
+    updateSelectedSubtypeBadge([]);
   };
 
   if (bizTypeSelect) {
@@ -940,21 +973,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
     filtered.forEach((biz, idx) => {
       const tr = document.createElement('tr');
+      const cleanTel = (biz.phone || '').replace(/[^+\d]/g, '');
+      const subTypesArr = getBusinessSubTypesList(biz);
       tr.innerHTML = `
         <td style="padding: 16px 20px; color: var(--text-muted); font-weight: 600;">${idx + 1}</td>
         <td style="padding: 16px 20px;">
-          <div style="font-weight: 600; color: var(--text-primary); font-size: 0.98rem;">${escapeHtml(biz.name)}</div>
-          <div style="font-size: 0.82rem; color: var(--text-secondary);">Owner: ${escapeHtml(biz.owner)}</div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            ${biz.image ? `<img src="${biz.image}" alt="${escapeHtml(biz.name)}" style="width: 40px; height: 40px; border-radius: 8px; object-fit: cover; border: 1px solid #cbd5e1; flex-shrink: 0;">` : ''}
+            <div>
+              <div style="font-weight: 600; color: var(--text-primary); font-size: 0.98rem;">${escapeHtml(biz.name)}</div>
+              <div style="font-size: 0.82rem; color: var(--text-secondary);">Owner: ${escapeHtml(biz.owner)}</div>
+            </div>
+          </div>
         </td>
         <td style="padding: 16px 20px;">
           <span class="biz-cat-badge">
             <i data-lucide="tag" style="width: 12px; height: 12px;"></i>
             ${escapeHtml(biz.type)}
           </span>
-          ${biz.subType ? `<div class="biz-subcat-label">&rarr; ${escapeHtml(biz.subType)}</div>` : ''}
+          ${subTypesArr.length > 0 ? `<div class="biz-subcat-pills">${subTypesArr.map(st => `<span class="biz-subcat-pill">${escapeHtml(st)}</span>`).join('')}</div>` : ''}
         </td>
         <td style="padding: 16px 20px;">
-          <div style="font-size: 0.88rem; color: var(--text-primary);">${escapeHtml(biz.phone)}</div>
+          <div class="biz-phone-row" style="font-size: 0.88rem; color: var(--text-primary);">
+            <span>${escapeHtml(biz.phone)}</span>
+            ${cleanTel ? `<a href="tel:${cleanTel}" class="biz-call-btn" title="Call ${escapeHtml(biz.phone)}"><i data-lucide="phone-call" style="width: 13px; height: 13px;"></i></a>` : ''}
+          </div>
           <div style="font-size: 0.8rem; color: var(--text-secondary);">${escapeHtml(biz.email)}</div>
         </td>
         <td style="padding: 16px 20px; font-size: 0.85rem; color: var(--text-secondary); max-width: 250px;">
@@ -1002,11 +1045,75 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Admin Business Image Upload & Compression Helper
+  const bizImageFile = document.getElementById('biz-image-file');
+  const bizImagePreview = document.getElementById('biz-image-preview');
+  const bizImageClear = document.getElementById('biz-image-clear');
+  const bizImageData = document.getElementById('biz-image-data');
+
+  const setBizImagePreview = (dataUrl) => {
+    if (bizImageData) bizImageData.value = dataUrl || '';
+    if (bizImagePreview) {
+      if (dataUrl) {
+        bizImagePreview.src = dataUrl;
+        bizImagePreview.style.display = 'block';
+      } else {
+        bizImagePreview.src = '';
+        bizImagePreview.style.display = 'none';
+      }
+    }
+    if (bizImageClear) {
+      bizImageClear.style.display = dataUrl ? 'inline-flex' : 'none';
+    }
+    if (!dataUrl && bizImageFile) {
+      bizImageFile.value = '';
+    }
+  };
+
+  if (bizImageFile) {
+    bizImageFile.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 420;
+          let width = img.width;
+          let height = img.height;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          const compressed = canvas.toDataURL('image/jpeg', 0.8);
+          setBizImagePreview(compressed);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  if (bizImageClear) {
+    bizImageClear.addEventListener('click', () => setBizImagePreview(''));
+  }
+
   // Open Registration Modal for Adding
   if (btnOpenAddModal) {
     btnOpenAddModal.addEventListener('click', () => {
       if (bizRegForm) bizRegForm.reset();
       resetSubtypePicker();
+      setBizImagePreview('');
       if (editingBizId) editingBizId.value = '';
       if (formModalTitle) formModalTitle.innerHTML = `<i data-lucide="store" style="width: 22px; height: 22px;"></i> Register New Shop / Business`;
       if (bizFormModal) bizFormModal.style.display = 'block';
@@ -1023,10 +1130,11 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('biz-name').value = target.name;
     document.getElementById('biz-owner').value = target.owner;
     if (bizTypeSelect) bizTypeSelect.value = target.type;
-    openSubtypePicker(target.type, target.subType || '');
+    openSubtypePicker(target.type, getBusinessSubTypesList(target));
     document.getElementById('biz-email').value = target.email;
     document.getElementById('biz-phone').value = target.phone;
     document.getElementById('biz-address').value = target.address;
+    setBizImagePreview(target.image || '');
     if (editingBizId) editingBizId.value = target.id;
 
     if (formModalTitle) formModalTitle.innerHTML = `<i data-lucide="edit" style="width: 22px; height: 22px;"></i> Edit Business Listing`;
@@ -1039,6 +1147,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (bizFormModal) bizFormModal.style.display = 'none';
     if (bizRegForm) bizRegForm.reset();
     resetSubtypePicker();
+    setBizImagePreview('');
     if (editingBizId) editingBizId.value = '';
   };
 
@@ -1053,10 +1162,12 @@ document.addEventListener('DOMContentLoaded', () => {
       const name = document.getElementById('biz-name').value.trim();
       const owner = document.getElementById('biz-owner').value.trim();
       const type = bizTypeSelect ? bizTypeSelect.value : '';
-      const subType = bizSubtypeInput ? bizSubtypeInput.value.trim() : '';
+      const subTypes = [...selectedAdminSubTypes];
+      const subType = subTypes.join(', ');
       const email = document.getElementById('biz-email').value.trim();
       const phone = document.getElementById('biz-phone').value.trim();
       const address = document.getElementById('biz-address').value.trim();
+      const image = bizImageData ? bizImageData.value : '';
       const editId = editingBizId ? editingBizId.value : '';
 
       if (!name || !owner || !type || !email || !phone || !address) {
@@ -1065,8 +1176,8 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       const subItems = BUSINESS_CATEGORIES[type] || [];
-      if (subItems.length > 0 && !subType) {
-        alert(`Please select a sub-category under "${type}".`);
+      if (subItems.length > 0 && subTypes.length === 0) {
+        alert(`Please select at least one sub-category under "${type}".`);
         if (bizSubtypeSearch) bizSubtypeSearch.focus();
         return;
       }
@@ -1077,7 +1188,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Update existing record
         businesses = businesses.map(b => {
           if (b.id === editId) {
-            return { ...b, name, owner, type, subType, email, phone, address };
+            return { ...b, name, owner, type, subType, subTypes, email, phone, address, image };
           }
           return b;
         });
@@ -1085,7 +1196,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Create new record
         const newBiz = {
           id: 'biz_' + Date.now(),
-          name, owner, type, subType, email, phone, address
+          name, owner, type, subType, subTypes, email, phone, address, image
         };
         businesses.unshift(newBiz);
       }
@@ -1177,14 +1288,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const filtered = businesses.filter(b => {
         const bType = (b.type || '').trim().toLowerCase();
-        const bSubType = (b.subType || '').trim().toLowerCase();
+        const bSubList = getBusinessSubTypesList(b).map(s => s.toLowerCase());
+        const bSubJoined = bSubList.join(', ');
         const matchesCategory = selectedHomeCategory === 'ALL' || bType === selectedHomeCategory.trim().toLowerCase();
-        const matchesSubType = !selectedHomeSubType || bSubType === selectedHomeSubType.trim().toLowerCase();
+        const matchesSubType = !selectedHomeSubType || bSubList.includes(selectedHomeSubType.trim().toLowerCase());
         const matchesSearch = !query ||
           (b.name && b.name.toLowerCase().includes(query)) ||
           (b.owner && b.owner.toLowerCase().includes(query)) ||
           bType.includes(query) ||
-          bSubType.includes(query) ||
+          bSubJoined.includes(query) ||
           (b.phone && b.phone.toLowerCase().includes(query)) ||
           (b.email && b.email.toLowerCase().includes(query)) ||
           (b.address && b.address.toLowerCase().includes(query));
@@ -1214,27 +1326,59 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
+      const bizLightbox = document.getElementById('biz-image-lightbox');
+      const bizLightboxImg = document.getElementById('biz-lightbox-img');
+      const bizLightboxCaption = document.getElementById('biz-lightbox-caption');
+      const bizLightboxClose = document.getElementById('biz-lightbox-close');
+
+      const openBizLightbox = (src, title) => {
+        if (!bizLightbox || !bizLightboxImg) return;
+        bizLightboxImg.src = src;
+        if (bizLightboxCaption) bizLightboxCaption.textContent = title || '';
+        bizLightbox.style.display = 'flex';
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      };
+
+      if (bizLightboxClose && bizLightbox) {
+        bizLightboxClose.addEventListener('click', () => { bizLightbox.style.display = 'none'; });
+        bizLightbox.addEventListener('click', (e) => {
+          if (e.target === bizLightbox) bizLightbox.style.display = 'none';
+        });
+      }
+
       filtered.forEach(biz => {
         const card = document.createElement('div');
         card.className = 'home-dash-biz-card';
+        const cleanTel = (biz.phone || '').replace(/[^+\d]/g, '');
+        const subTypesArr = getBusinessSubTypesList(biz);
         card.innerHTML = `
-          <div>
-            <div class="home-dash-biz-name">${escapeHtml(biz.name)}</div>
-            <div class="home-dash-biz-owner">Owner: ${escapeHtml(biz.owner)}</div>
+          <div class="home-dash-biz-top">
+            <div style="min-width: 0;">
+              <div class="home-dash-biz-name">${escapeHtml(biz.name)}</div>
+              <div class="home-dash-biz-owner">Owner: ${escapeHtml(biz.owner)}</div>
+            </div>
+            ${biz.image ? `<img src="${biz.image}" class="home-dash-biz-thumb" alt="${escapeHtml(biz.name)}" title="Click to view full photo">` : ''}
           </div>
           <div>
             <span class="biz-cat-badge">
               <i data-lucide="tag" style="width: 12px; height: 12px;"></i>
               ${escapeHtml(biz.type)}
             </span>
-            ${biz.subType ? `<div class="biz-subcat-label">&rarr; ${escapeHtml(biz.subType)}</div>` : ''}
+            ${subTypesArr.length > 0 ? `<div class="biz-subcat-pills">${subTypesArr.map(st => `<span class="biz-subcat-pill">${escapeHtml(st)}</span>`).join('')}</div>` : ''}
           </div>
           <div class="home-dash-biz-meta">
-            <div><strong style="color: var(--text-primary);">Phone:</strong> ${escapeHtml(biz.phone)}</div>
+            <div class="biz-phone-row">
+              <span><strong style="color: var(--text-primary);">Phone:</strong> ${escapeHtml(biz.phone)}</span>
+              ${cleanTel ? `<a href="tel:${cleanTel}" class="biz-call-btn" title="Call ${escapeHtml(biz.phone)}"><i data-lucide="phone-call" style="width: 13px; height: 13px;"></i></a>` : ''}
+            </div>
             <div><strong style="color: var(--text-primary);">Email:</strong> ${escapeHtml(biz.email)}</div>
             <div><strong style="color: var(--text-primary);">Address:</strong> ${escapeHtml(biz.address)}</div>
           </div>
         `;
+        const thumb = card.querySelector('.home-dash-biz-thumb');
+        if (thumb) {
+          thumb.addEventListener('click', () => openBizLightbox(biz.image, `${biz.name} — ${biz.owner}`));
+        }
         homeDashResults.appendChild(card);
       });
 
@@ -1652,13 +1796,24 @@ document.addEventListener('DOMContentLoaded', () => {
     likeBtn.addEventListener('click', () => handleLike(post._id, likeBtn));
 
     const commentForm = card.querySelector('.comment-input-box');
+    const commentInput = commentForm.querySelector('.comment-input');
+    if (commentInput) {
+      commentInput.addEventListener('focus', () => {
+        const currentUser = getUserSession();
+        if (!currentUser || !currentUser.email) {
+          commentInput.blur();
+          if (confirm('Please sign in or register to post comments! Go to Login / Sign Up?')) {
+            window.location.href = 'login.html';
+          }
+        }
+      });
+    }
     commentForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const input = commentForm.querySelector('.comment-input');
-      const text = input.value.trim();
+      const text = commentInput.value.trim();
       if (text) {
         handleComment(post._id, text, card);
-        input.value = '';
+        commentInput.value = '';
       }
     });
 
