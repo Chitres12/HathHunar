@@ -895,45 +895,49 @@ document.addEventListener('DOMContentLoaded', () => {
     localStorage.setItem('hathhunar_businesses', JSON.stringify(businesses));
   };
 
-  // Admin Auth Status Check
-  const checkAdminAuth = () => {
-    if (!adminLoginSection || !adminDashboardSection) return;
-    const isLoggedIn = sessionStorage.getItem('hathhunar_admin_logged_in') === 'true';
+  // Admin Auth Status Check (Verified server-side via /api/auth/verify-admin)
+  const checkAdminAuth = async () => {
+    if (!adminDashboardSection) return;
+    const token = sessionStorage.getItem('hathhunar_admin_token');
 
-    if (isLoggedIn) {
-      adminLoginSection.style.display = 'none';
-      adminDashboardSection.style.display = 'block';
-      renderBusinessTable();
-    } else {
-      adminLoginSection.style.display = 'block';
-      adminDashboardSection.style.display = 'none';
+    if (!token) {
+      window.location.href = 'index.html';
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/auth/verify-admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token })
+      });
+      const data = await res.json();
+
+      if (res.ok && data.success && data.isAdmin) {
+        adminDashboardSection.style.display = 'block';
+        renderBusinessTable();
+      } else {
+        sessionStorage.removeItem('hathhunar_admin_token');
+        sessionStorage.removeItem('hathhunar_admin_logged_in');
+        window.location.href = 'index.html';
+      }
+    } catch (e) {
+      window.location.href = 'index.html';
     }
   };
-
-  // Admin Login Event Listener
-  if (adminLoginForm) {
-    adminLoginForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const adminId = document.getElementById('admin-id').value.trim();
-      const adminPass = document.getElementById('admin-pass').value.trim();
-
-      // Check Default Credentials (admin / admin123)
-      if (adminId.toLowerCase() === 'admin' && adminPass === 'admin123') {
-        sessionStorage.setItem('hathhunar_admin_logged_in', 'true');
-        loginErrorMsg.style.display = 'none';
-        adminLoginForm.reset();
-        checkAdminAuth();
-      } else {
-        loginErrorMsg.style.display = 'block';
-      }
-    });
-  }
 
   // Admin Logout Event Listener
   if (adminLogoutBtn) {
     adminLogoutBtn.addEventListener('click', () => {
+      sessionStorage.removeItem('hathhunar_admin_token');
       sessionStorage.removeItem('hathhunar_admin_logged_in');
-      checkAdminAuth();
+      try {
+        const u = JSON.parse(localStorage.getItem('hathhunar_user') || 'null');
+        if (u && u.role === 'admin') {
+          localStorage.removeItem('hathhunar_user');
+        }
+      } catch (e) {}
+      window.location.href = 'index.html';
     });
   }
 

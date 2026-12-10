@@ -2,6 +2,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const path = require('path');
+const crypto = require('crypto');
 require('dotenv').config();
 
 const app = express();
@@ -77,6 +78,33 @@ const postSchema = new mongoose.Schema({
 
 const Post = mongoose.models.Post || mongoose.model('Post', postSchema);
 
+// --- ADMIN AUTH HELPERS (Credentials stored in .env / Vercel Env Vars only) ---
+const getAdminSigningKey = () => process.env.ADMIN_SECRET || process.env.ADMIN_PASSWORD || '';
+
+const createAdminToken = (username) => {
+  const key = getAdminSigningKey();
+  if (!key) return '';
+  const payload = Buffer.from(JSON.stringify({ u: username, exp: Date.now() + 12 * 60 * 60 * 1000 })).toString('base64url');
+  const sig = crypto.createHmac('sha256', key).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+};
+
+const verifyAdminToken = (token) => {
+  try {
+    const key = getAdminSigningKey();
+    if (!key || !token || typeof token !== 'string' || !token.includes('.')) return false;
+    const [payload, sig] = token.split('.');
+    const expectedSig = crypto.createHmac('sha256', key).update(payload).digest('base64url');
+    const sigBuf = Buffer.from(sig);
+    const expBuf = Buffer.from(expectedSig);
+    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) return false;
+    const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    return Boolean(data && data.u === process.env.ADMIN_USERNAME && data.exp > Date.now());
+  } catch (e) {
+    return false;
+  }
+};
+
 // --- AUTH API ROUTES ---
 
 // 1. POST /api/auth/signup - User Registration
@@ -90,6 +118,13 @@ app.post('/api/auth/signup', async (req, res) => {
 
     const normalizedEmail = email.toLowerCase().trim();
     const normalizedPhone = phone.trim();
+
+    if (
+      process.env.ADMIN_USERNAME &&
+      (name.trim() === process.env.ADMIN_USERNAME || normalizedEmail === process.env.ADMIN_USERNAME.toLowerCase())
+    ) {
+      return res.status(400).json({ success: false, error: 'This username or email is reserved.' });
+    }
 
     const existingUser = await User.findOne({
       $or: [{ email: normalizedEmail }, { phone: normalizedPhone }]
@@ -118,14 +153,28 @@ app.post('/api/auth/signup', async (req, res) => {
   }
 });
 
-// 2. POST /api/auth/login - User Authentication
+// 2. POST /api/auth/login - User & Secret Admin Authentication
 app.post('/api/auth/login', async (req, res) => {
   try {
     const { email, phone, password } = req.body;
-    const identifier = (email || phone || '').toLowerCase().trim();
+    const rawIdentifier = (email || phone || '').trim();
+    const identifier = rawIdentifier.toLowerCase();
 
     if (!identifier || !password) {
       return res.status(400).json({ success: false, error: 'Email/Mobile number and password are required.' });
+    }
+
+    // Check secret Admin credentials from environment variables
+    const adminUser = process.env.ADMIN_USERNAME;
+    const adminPass = process.env.ADMIN_PASSWORD;
+    if (adminUser && adminPass && rawIdentifier === adminUser && password === adminPass) {
+      const adminToken = createAdminToken(adminUser);
+      return res.json({
+        success: true,
+        isAdmin: true,
+        adminToken,
+        user: { id: 'admin', name: 'Admin', email: 'admin@hathhunar.local', role: 'admin' }
+      });
     }
 
     const user = await User.findOne({
@@ -144,6 +193,15 @@ app.post('/api/auth/login', async (req, res) => {
     console.error('Login error:', error);
     res.status(500).json({ success: false, error: 'Authentication failed.' });
   }
+});
+
+// 2b. POST /api/auth/verify-admin - Verify Admin Session Token
+app.post('/api/auth/verify-admin', (req, res) => {
+  const token = (req.body && req.body.token) || '';
+  if (verifyAdminToken(token)) {
+    return res.json({ success: true, isAdmin: true });
+  }
+  return res.status(401).json({ success: false, isAdmin: false });
 });
 
 // --- POST API ROUTES ---

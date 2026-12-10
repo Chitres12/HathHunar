@@ -46,7 +46,6 @@
         <li><a href="showcase.html" class="nav-link">Showcase</a></li>
         <li><a href="contact.html" class="nav-link">Contact</a></li>
         <li><a href="upload.html" class="nav-link">Upload Desk</a></li>
-        <li><a href="admin.html" class="nav-link active">Admin</a></li>
       </ul>
 
       <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation Menu">
@@ -55,53 +54,7 @@
     </div>
   </nav>
 
-  <!-- ADMIN LOGIN SECTION (Shown when logged out) -->
-  <section class="section page-section" id="admin-login-section" style="padding-top: 150px; padding-bottom: 100px;">
-    <div class="container">
-      <div class="section-header fade-in-up">
-        <span class="section-tag">Restricted Access</span>
-        <h1 class="section-title">Admin Authentication</h1>
-        <p class="section-subtitle">Please authenticate with your Admin credentials to manage local shops and business directories.</p>
-      </div>
-
-      <div style="max-width: 480px; margin: 0 auto;" class="glass-panel fade-in-up delay-1">
-        <div style="padding: 40px;">
-          <!-- Status Banner -->
-          <div class="form-status error" id="login-error-msg" style="display: none; margin-bottom: 20px;">
-            Invalid Admin ID or Password. Please try again.
-          </div>
-
-          <form id="admin-login-form" onsubmit="return false;">
-            <div class="form-group">
-              <label for="admin-id" class="form-label">Admin ID / Username</label>
-              <div class="input-with-icon">
-                <input type="text" id="admin-id" class="form-input" placeholder="e.g. admin" required autocomplete="username">
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label for="admin-pass" class="form-label">Password</label>
-              <div class="input-with-icon">
-                <input type="password" id="admin-pass" class="form-input" placeholder="••••••••" required autocomplete="current-password">
-              </div>
-            </div>
-
-            <div style="background: rgba(255, 255, 255, 0.05); padding: 12px 16px; border-radius: 8px; font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 24px; border: 1px dashed rgba(255,255,255,0.15);">
-              💡 <strong>Default Credentials:</strong><br>
-              ID: <code style="color: var(--secondary); font-weight: 600;">admin</code> &nbsp;|&nbsp; Password: <code style="color: var(--secondary); font-weight: 600;">admin123</code>
-            </div>
-
-            <button type="submit" class="btn btn-primary" style="width: 100%;" id="admin-login-btn">
-              Login to Admin Portal
-              <i data-lucide="lock" style="width: 18px; height: 18px;"></i>
-            </button>
-          </form>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ADMIN DASHBOARD SECTION (Shown when logged in) -->
+  <!-- ADMIN DASHBOARD SECTION (Only shown when verified as Admin) -->
   <section class="section page-section" id="admin-dashboard-section" style="padding-top: 130px; padding-bottom: 100px; display: none;">
     <div class="container">
       
@@ -339,7 +292,6 @@
             <a href="showcase.html" class="footer-link">Our Showcase</a>
             <a href="contact.html" class="footer-link">Contact Desk</a>
             <a href="upload.html" class="footer-link">Upload Desk</a>
-            <a href="admin.html" class="footer-link" style="color: var(--secondary); font-weight: 600;">Admin Desk</a>
           </div>
         </div>
       </div>
@@ -355,6 +307,6 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   
   <!-- Interactive Operations Script with Cache Buster -->
-  <script src="main.js?v=30.0"></script>
+  <script src="main.js?v=31.0"></script>
 </body>
 </html>

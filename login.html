@@ -78,7 +78,6 @@
         <li><a href="showcase.html" class="nav-link">Showcase</a></li>
         <li><a href="contact.html" class="nav-link">Contact</a></li>
         <li><a href="upload.html" class="nav-link">Upload Desk</a></li>
-        <li><a href="admin.html" class="nav-link">Admin</a></li>
       </ul>
 
       <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation Menu">
@@ -155,7 +154,7 @@
   </main>
 
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="main.js?v=20.0"></script>
+  <script src="main.js?v=31.0"></script>
   
   <script>
     // Tab Switching Logic
@@ -206,11 +205,21 @@
 
         if (res.ok && data.success) {
           localStorage.setItem('hathhunar_user', JSON.stringify(data.user));
-          authSuccess.style.display = 'block';
-          authSuccess.textContent = `Welcome back, ${data.user.name}! Redirecting to homepage...`;
-          setTimeout(() => {
-            window.location.href = 'index.html';
-          }, 1000);
+          if (data.isAdmin && data.adminToken) {
+            sessionStorage.setItem('hathhunar_admin_token', data.adminToken);
+            sessionStorage.setItem('hathhunar_admin_logged_in', 'true');
+            authSuccess.style.display = 'block';
+            authSuccess.textContent = `Welcome back! Redirecting...`;
+            setTimeout(() => {
+              window.location.href = 'admin.html';
+            }, 700);
+          } else {
+            authSuccess.style.display = 'block';
+            authSuccess.textContent = `Welcome back, ${data.user.name}! Redirecting to homepage...`;
+            setTimeout(() => {
+              window.location.href = 'index.html';
+            }, 1000);
+          }
         } else {
           throw new Error(data.error || 'Invalid credentials.');
         }
