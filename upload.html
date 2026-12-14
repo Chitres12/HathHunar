@@ -1,23 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Upload Assets | HathHunar - Prayagraj's Premium Digital Marketing Agency</title>
-  
+
   <!-- SEO Meta Tags -->
-  <meta name="description" content="HathHunar is Prayagraj's premier creative digital marketing agency. We specialize in handcrafted social media advertising, graphic design, premium website development, high-impact video editing, and SEO.">
-  <meta name="keywords" content="digital marketing agency, Prayagraj, social media marketing, website development, graphic design, video editing, SEO, Uttar Pradesh, HathHunar">
+  <meta name="description"
+    content="HathHunar is Prayagraj's premier creative digital marketing agency. We specialize in handcrafted social media advertising, graphic design, premium website development, high-impact video editing, and SEO.">
+  <meta name="keywords"
+    content="digital marketing agency, Prayagraj, social media marketing, website development, graphic design, video editing, SEO, Uttar Pradesh, HathHunar">
   <meta name="author" content="HathHunar">
-  
+
   <!-- Open Graph / Social Media -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="Upload Assets | HathHunar">
-  <meta property="og:description" content="Prayagraj's premier digital agency. Handcrafted social media advertising, graphic design, premium website development, video editing, and SEO.">
+  <meta property="og:description"
+    content="Prayagraj's premier digital agency. Handcrafted social media advertising, graphic design, premium website development, video editing, and SEO.">
   <meta property="og:url" content="https://hathhunar.com/upload.html">
-  
+
   <!-- Favicon -->
-  <link class="icon" type="image/png" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23070b13%22/><text y=%2270%22 x=%2220%22 font-size=%2260%22 font-family=%22Outfit%22 font-weight=%22800%22 fill=%22%23F59E0B%22>H</text></svg>">
+  <link class="icon" type="image/png"
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23070b13%22/><text y=%2270%22 x=%2220%22 font-size=%2260%22 font-family=%22Outfit%22 font-weight=%22800%22 fill=%22%23F59E0B%22>H</text></svg>">
 
   <!-- Core Stylesheet with Cache Buster -->
   <link rel="stylesheet" href="style.css?v=25.0">
@@ -28,13 +33,16 @@
     .fade-in-up {
       opacity: 1 !important;
       transform: none !important;
-      transition: opacity 0.9s cubic-bezier(0.4,0,0.2,1), transform 0.9s cubic-bezier(0.4,0,0.2,1) !important;
+      transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1), transform 0.9s cubic-bezier(0.4, 0, 0.2, 1) !important;
     }
 
     /* ── SECTION DIVIDER ─────────────────────────── */
-    section { border-bottom: 1px solid rgba(99, 102, 241, 0.08); }
+    section {
+      border-bottom: 1px solid rgba(99, 102, 241, 0.08);
+    }
   </style>
 </head>
+
 <body>
 
   <!-- Background Glow Orbs -->
@@ -46,10 +54,11 @@
   <nav class="navbar" id="navbar">
     <div class="container nav-container">
       <a href="index.html" class="logo" id="nav-logo" style="display: flex; align-items: center; gap: 4px;">
-        <img src="images/logo.png" alt="HathHunar Logo" class="logo-icon-img" style="height: 44px; width: auto; object-fit: contain; border-radius: 6px;">
+        <img src="images/logo.png" alt="HathHunar Logo" class="logo-icon-img"
+          style="height: 44px; width: auto; object-fit: contain; border-radius: 6px;">
         Hath<span>Hunar</span>
       </a>
-      
+
       <ul class="nav-menu" id="nav-menu">
         <li><a href="index.html" class="nav-link">Home</a></li>
         <li><a href="about.html" class="nav-link">About</a></li>
@@ -71,7 +80,8 @@
       <div class="section-header fade-in-up">
         <span class="section-tag">Creative Assets</span>
         <h1 class="section-title">Upload Brand Information</h1>
-        <p class="section-subtitle">Submit your company name and design assets so our creative artisans in Prayagraj can customize your branding strategy.</p>
+        <p class="section-subtitle">Submit your company name and design assets so our creative artisans in Prayagraj can
+          customize your branding strategy.</p>
       </div>
 
       <div style="max-width: 600px; margin: 0 auto;" class="glass-panel fade-in-up delay-1">
@@ -92,15 +102,20 @@
 
             <div class="form-group">
               <label for="upload-caption" class="form-label">Caption / Tagline (Optional)</label>
-              <textarea id="upload-caption" class="form-input" rows="2" placeholder="e.g., Check out our brand new handcrafted collection in Prayagraj!"></textarea>
+              <textarea id="upload-caption" class="form-input" rows="2"
+                placeholder="e.g., Check out our brand new handcrafted collection in Prayagraj!"></textarea>
             </div>
 
             <div class="form-group">
               <label class="form-label">Select Brand Image / Logo File</label>
-              <div id="drag-drop-area" style="border: 2px dashed #cbd5e1; padding: 35px 20px; border-radius: 8px; text-align: center; background: #f8fafc; cursor: pointer; transition: var(--transition-fast);">
-                <i data-lucide="upload-cloud" style="width: 44px; height: 44px; color: var(--primary); margin-bottom: 12px; display: inline-block;"></i>
-                <p id="file-label" style="font-size: 0.95rem; color: var(--text-secondary);">Drag & drop your files here, or <span style="color: var(--primary); font-weight: 600;">Browse</span></p>
-                <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 6px;">Supports JPG, PNG, JPEG (Max 10MB)</p>
+              <div id="drag-drop-area"
+                style="border: 2px dashed #cbd5e1; padding: 35px 20px; border-radius: 8px; text-align: center; background: #f8fafc; cursor: pointer; transition: var(--transition-fast);">
+                <i data-lucide="upload-cloud"
+                  style="width: 44px; height: 44px; color: var(--primary); margin-bottom: 12px; display: inline-block;"></i>
+                <p id="file-label" style="font-size: 0.95rem; color: var(--text-secondary);">Drag & drop your files
+                  here, or <span style="color: var(--primary); font-weight: 600;">Browse</span></p>
+                <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 6px;">Supports JPG, PNG, JPEG (Max
+                  10MB)</p>
                 <input type="file" id="upload-file" accept="image/*" style="display: none;" required>
               </div>
             </div>
@@ -112,7 +127,9 @@
                 <span id="upload-percent" style="color: var(--primary); font-weight: 600;">0%</span>
               </div>
               <div style="width: 100%; height: 6px; background: #e2e8f0; border-radius: 4px; overflow: hidden;">
-                <div id="upload-progress-bar" style="width: 0%; height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); transition: width 0.1s ease;"></div>
+                <div id="upload-progress-bar"
+                  style="width: 0%; height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); transition: width 0.1s ease;">
+                </div>
               </div>
             </div>
 
@@ -131,18 +148,25 @@
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
-          <a href="index.html" class="logo" style="margin-bottom: 20px; display: inline-flex; align-items: center; gap: 4px;">
-            <img src="images/logo.png" alt="HathHunar Logo" class="logo-icon-img" style="height: 44px; width: auto; object-fit: contain; border-radius: 6px;">
+          <a href="index.html" class="logo"
+            style="margin-bottom: 20px; display: inline-flex; align-items: center; gap: 4px;">
+            <img src="images/logo.png" alt="HathHunar Logo" class="logo-icon-img"
+              style="height: 44px; width: auto; object-fit: contain; border-radius: 6px;">
             Hath<span>Hunar</span>
           </a>
           <p class="footer-description">
-            Prayagraj's premier digital agency specializing in premium ad campaigns, creative content architecture, and lightning-fast web solutions.
+            Prayagraj's premier digital agency specializing in premium ad campaigns, creative content architecture, and
+            lightning-fast web solutions.
           </p>
           <div class="footer-socials">
-            <a href="#" class="social-icon" aria-label="HathHunar Instagram Account"><i data-lucide="instagram" style="width: 18px; height: 18px;"></i></a>
-            <a href="#" class="social-icon" aria-label="HathHunar LinkedIn Profile"><i data-lucide="linkedin" style="width: 18px; height: 18px;"></i></a>
-            <a href="#" class="social-icon" aria-label="HathHunar Twitter Handle"><i data-lucide="twitter" style="width: 18px; height: 18px;"></i></a>
-            <a href="#" class="social-icon" aria-label="HathHunar Facebook Page"><i data-lucide="facebook" style="width: 18px; height: 18px;"></i></a>
+            <a href="#" class="social-icon" aria-label="HathHunar Instagram Account"><i data-lucide="instagram"
+                style="width: 18px; height: 18px;"></i></a>
+            <a href="#" class="social-icon" aria-label="HathHunar LinkedIn Profile"><i data-lucide="linkedin"
+                style="width: 18px; height: 18px;"></i></a>
+            <a href="#" class="social-icon" aria-label="HathHunar Twitter Handle"><i data-lucide="twitter"
+                style="width: 18px; height: 18px;"></i></a>
+            <a href="#" class="social-icon" aria-label="HathHunar Facebook Page"><i data-lucide="facebook"
+                style="width: 18px; height: 18px;"></i></a>
           </div>
         </div>
 
@@ -178,8 +202,9 @@
 
   <!-- Lucide Icon Library -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  
+
   <!-- Interactive Operations Script with Cache Buster -->
   <script src="main.js?v=31.0"></script>
 </body>
+
 </html>

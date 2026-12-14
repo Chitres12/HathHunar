@@ -340,6 +340,114 @@ app.delete('/api/posts/:id', async (req, res) => {
   }
 });
 
+// --- BUSINESS DIRECTORY SCHEMA & API ROUTES (MongoDB Atlas) ---
+const businessSchema = new mongoose.Schema({
+  name: { type: String, required: true, trim: true },
+  owner: { type: String, required: true, trim: true },
+  type: { type: String, required: true, trim: true },
+  subType: { type: String, default: '', trim: true },
+  subTypes: [{ type: String, trim: true }],
+  email: { type: String, required: true, trim: true },
+  phone: { type: String, required: true, trim: true },
+  address: { type: String, required: true, trim: true },
+  image: { type: String, default: '' },
+  createdAt: { type: Date, default: Date.now }
+});
+
+const Business = mongoose.models.Business || mongoose.model('Business', businessSchema);
+
+const requireAdmin = (req, res, next) => {
+  const token = req.headers['x-admin-token'] || (req.body && req.body.adminToken) || '';
+  if (!verifyAdminToken(token)) {
+    return res.status(401).json({ success: false, error: 'Admin authorization required.' });
+  }
+  next();
+};
+
+// GET /api/businesses - Public list of all registered businesses
+app.get('/api/businesses', async (req, res) => {
+  try {
+    const businesses = await Business.find({}).sort({ createdAt: -1 }).exec();
+    res.json({ success: true, count: businesses.length, data: businesses });
+  } catch (error) {
+    console.error('Error fetching businesses:', error);
+    res.status(500).json({ success: false, error: 'Failed to fetch businesses.' });
+  }
+});
+
+// POST /api/businesses - Admin-only create business
+app.post('/api/businesses', requireAdmin, async (req, res) => {
+  try {
+    const { name, owner, type, subType, subTypes, email, phone, address, image } = req.body;
+    if (!name || !owner || !type || !email || !phone || !address) {
+      return res.status(400).json({ success: false, error: 'All required business fields must be provided.' });
+    }
+    const cleanSubTypes = Array.isArray(subTypes) ? subTypes.map(s => String(s).trim()).filter(Boolean) : [];
+    const newBiz = new Business({
+      name: name.trim(),
+      owner: owner.trim(),
+      type: type.trim(),
+      subType: (subType || cleanSubTypes.join(', ')).trim(),
+      subTypes: cleanSubTypes,
+      email: email.trim(),
+      phone: phone.trim(),
+      address: address.trim(),
+      image: image || ''
+    });
+    const saved = await newBiz.save();
+    res.status(201).json({ success: true, data: saved });
+  } catch (error) {
+    console.error('Error creating business:', error);
+    res.status(500).json({ success: false, error: 'Failed to register business.' });
+  }
+});
+
+// PUT /api/businesses/:id - Admin-only update business
+app.put('/api/businesses/:id', requireAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { name, owner, type, subType, subTypes, email, phone, address, image } = req.body;
+    if (!name || !owner || !type || !email || !phone || !address) {
+      return res.status(400).json({ success: false, error: 'All required business fields must be provided.' });
+    }
+    const cleanSubTypes = Array.isArray(subTypes) ? subTypes.map(s => String(s).trim()).filter(Boolean) : [];
+    const updated = await Business.findByIdAndUpdate(
+      id,
+      {
+        name: name.trim(),
+        owner: owner.trim(),
+        type: type.trim(),
+        subType: (subType || cleanSubTypes.join(', ')).trim(),
+        subTypes: cleanSubTypes,
+        email: email.trim(),
+        phone: phone.trim(),
+        address: address.trim(),
+        image: image || ''
+      },
+      { new: true }
+    );
+    if (!updated) {
+      return res.status(404).json({ success: false, error: 'Business not found.' });
+    }
+    res.json({ success: true, data: updated });
+  } catch (error) {
+    console.error('Error updating business:', error);
+    res.status(500).json({ success: false, error: 'Failed to update business.' });
+  }
+});
+
+// DELETE /api/businesses/:id - Admin-only delete business
+app.delete('/api/businesses/:id', requireAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+    await Business.findByIdAndDelete(id);
+    res.json({ success: true, message: 'Business deleted successfully.' });
+  } catch (error) {
+    console.error('Error deleting business:', error);
+    res.status(500).json({ success: false, error: 'Failed to delete business.' });
+  }
+});
+
 // Health check endpoint
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date(), dbConnected: isConnected });

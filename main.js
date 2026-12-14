@@ -874,25 +874,58 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   };
 
-  // Helper: Get Businesses from LocalStorage
+  let cachedBusinesses = null;
+
+  const mapAndNormalizeBiz = (b) => {
+    const normalized = normalizeBusinessRecord(b);
+    return {
+      ...normalized,
+      id: normalized.id || normalized._id || ('biz_' + Date.now())
+    };
+  };
+
+  // Helper: Fetch Businesses from MongoDB Atlas API
+  const fetchBusinessesFromAPI = async () => {
+    try {
+      const res = await fetch('/api/businesses');
+      const result = await res.json();
+      if (res.ok && result.success && Array.isArray(result.data)) {
+        cachedBusinesses = result.data.map(mapAndNormalizeBiz);
+        try {
+          localStorage.setItem('hathhunar_businesses', JSON.stringify(cachedBusinesses));
+        } catch (e) {}
+        return cachedBusinesses;
+      }
+    } catch (e) {
+      console.warn('Business Directory API fetch notice:', e.message);
+    }
+    return getStoredBusinesses();
+  };
+
+  // Helper: Get Businesses (from API cache or LocalStorage fallback)
   const getStoredBusinesses = () => {
+    if (Array.isArray(cachedBusinesses)) {
+      return cachedBusinesses;
+    }
     const data = localStorage.getItem('hathhunar_businesses');
     if (!data) {
-      localStorage.setItem('hathhunar_businesses', JSON.stringify(initialBusinesses));
-      return initialBusinesses;
+      return [];
     }
     try {
       const parsed = JSON.parse(data);
-      if (!Array.isArray(parsed)) return initialBusinesses;
-      return parsed.map(normalizeBusinessRecord);
+      if (!Array.isArray(parsed)) return [];
+      return parsed.map(mapAndNormalizeBiz);
     } catch (e) {
-      return initialBusinesses;
+      return [];
     }
   };
 
-  // Helper: Save Businesses to LocalStorage
+  // Helper: Save Businesses to LocalStorage cache
   const saveBusinesses = (businesses) => {
-    localStorage.setItem('hathhunar_businesses', JSON.stringify(businesses));
+    cachedBusinesses = businesses;
+    try {
+      localStorage.setItem('hathhunar_businesses', JSON.stringify(businesses));
+    } catch (e) {}
   };
 
   // Admin Auth Status Check (Verified server-side via /api/auth/verify-admin)
@@ -915,6 +948,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (res.ok && data.success && data.isAdmin) {
         adminDashboardSection.style.display = 'block';
+        await fetchBusinessesFromAPI();
         renderBusinessTable();
       } else {
         sessionStorage.removeItem('hathhunar_admin_token');
@@ -1158,9 +1192,9 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnCloseForm) btnCloseForm.addEventListener('click', closeBizModal);
   if (btnCancelBiz) btnCancelBiz.addEventListener('click', closeBizModal);
 
-  // Submit Business Form (Create or Update)
+  // Submit Business Form (Create or Update in MongoDB Atlas)
   if (bizRegForm) {
-    bizRegForm.addEventListener('submit', (e) => {
+    bizRegForm.addEventListener('submit', async (e) => {
       e.preventDefault();
 
       const name = document.getElementById('biz-name').value.trim();
@@ -1186,38 +1220,63 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      let businesses = getStoredBusinesses();
-
-      if (editId) {
-        // Update existing record
-        businesses = businesses.map(b => {
-          if (b.id === editId) {
-            return { ...b, name, owner, type, subType, subTypes, email, phone, address, image };
-          }
-          return b;
-        });
-      } else {
-        // Create new record
-        const newBiz = {
-          id: 'biz_' + Date.now(),
-          name, owner, type, subType, subTypes, email, phone, address, image
-        };
-        businesses.unshift(newBiz);
+      const saveBtn = document.getElementById('btn-save-biz');
+      const originalSaveText = saveBtn ? saveBtn.innerHTML : '';
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Saving...';
       }
 
-      saveBusinesses(businesses);
-      closeBizModal();
-      renderBusinessTable();
+      try {
+        const adminToken = sessionStorage.getItem('hathhunar_admin_token') || '';
+        const url = editId ? `/api/businesses/${editId}` : '/api/businesses';
+        const method = editId ? 'PUT' : 'POST';
+
+        const res = await fetch(url, {
+          method,
+          headers: {
+            'Content-Type': 'application/json',
+            'x-admin-token': adminToken
+          },
+          body: JSON.stringify({ name, owner, type, subType, subTypes, email, phone, address, image })
+        });
+        const data = await res.json();
+
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || 'Failed to save business listing.');
+        }
+
+        await fetchBusinessesFromAPI();
+        closeBizModal();
+        renderBusinessTable();
+      } catch (err) {
+        alert(err.message || 'Failed to save business listing.');
+      } finally {
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.innerHTML = originalSaveText;
+        }
+      }
     });
   }
 
-  // Delete Business Record
-  const deleteBusiness = (id) => {
-    if (confirm('Are you sure you want to remove this business from the HathHunar Directory?')) {
-      let businesses = getStoredBusinesses();
-      businesses = businesses.filter(b => b.id !== id);
-      saveBusinesses(businesses);
+  // Delete Business Record (from MongoDB Atlas)
+  const deleteBusiness = async (id) => {
+    if (!confirm('Are you sure you want to remove this business from the HathHunar Directory?')) return;
+    try {
+      const adminToken = sessionStorage.getItem('hathhunar_admin_token') || '';
+      const res = await fetch(`/api/businesses/${id}`, {
+        method: 'DELETE',
+        headers: { 'x-admin-token': adminToken }
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to delete business.');
+      }
+      await fetchBusinessesFromAPI();
       renderBusinessTable();
+    } catch (err) {
+      alert(err.message || 'Failed to delete business.');
     }
   };
 
@@ -1527,13 +1586,15 @@ document.addEventListener('DOMContentLoaded', () => {
       if (typeof lucide !== 'undefined') lucide.createIcons();
     };
 
-    const openHomeDashboard = () => {
+    const openHomeDashboard = async () => {
       homeDashModal.style.display = 'flex';
       document.body.style.overflow = 'hidden';
       renderHomeDashCategories();
       renderHomeDashSubtypes();
       renderHomeDashResults();
       if (typeof lucide !== 'undefined') lucide.createIcons();
+      await fetchBusinessesFromAPI();
+      renderHomeDashResults();
     };
 
     const closeHomeDashboard = () => {
