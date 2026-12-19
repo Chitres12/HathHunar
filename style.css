@@ -1198,24 +1198,24 @@ textarea.form-input {
 }
 
 .social-icon {
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
-  background: rgba(14, 165, 233, 0.08);
-  border: 1px solid rgba(14, 165, 233, 0.25);
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.38);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(255, 255, 255, 0.85);
+  color: #ffffff;
   transition: var(--transition-fast);
 }
 
 .social-icon:hover {
-  background: var(--primary);
-  color: #fff;
-  border-color: var(--primary);
+  background: #ffffff;
+  color: #be123c;
+  border-color: #ffffff;
   transform: translateY(-3px);
-  box-shadow: 0 4px 16px var(--primary-glow);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
 }
 
 .footer-title {
