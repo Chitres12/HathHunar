@@ -1958,6 +1958,376 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Run Feed Loader on Home Page
   loadCommunityFeed();
+
+  // 15. Social Media Management & Organic Advertising Packages Modal (services.html)
+  const smmCard = document.getElementById('service-card-smm');
+  const smmModal = document.getElementById('smm-packages-modal');
+  const smmCloseBtn = document.getElementById('smm-modal-close');
+
+  if (smmCard && smmModal) {
+    const openSmmModal = () => {
+      smmModal.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    };
+
+    const closeSmmModal = () => {
+      smmModal.style.display = 'none';
+      document.body.style.overflow = '';
+    };
+
+    smmCard.addEventListener('click', openSmmModal);
+    smmCard.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openSmmModal();
+      }
+    });
+
+    if (smmCloseBtn) smmCloseBtn.addEventListener('click', closeSmmModal);
+    smmModal.addEventListener('click', (e) => {
+      if (e.target === smmModal) closeSmmModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && smmModal.style.display === 'flex') {
+        closeSmmModal();
+      }
+    });
+
+    // Three-Option Tab Switching
+    const tabBtns = smmModal.querySelectorAll('.smm-tab-btn');
+    const panelMgmt = document.getElementById('smm-tab-management');
+    const panelOrganic = document.getElementById('smm-tab-organic');
+    const panelMeta = document.getElementById('smm-tab-meta');
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetTab = btn.getAttribute('data-smm-tab');
+        tabBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        if (panelMgmt) panelMgmt.style.display = targetTab === 'management' ? 'block' : 'none';
+        if (panelOrganic) panelOrganic.style.display = targetTab === 'organic' ? 'block' : 'none';
+        if (panelMeta) panelMeta.style.display = targetTab === 'meta' ? 'block' : 'none';
+      });
+    });
+
+    // Clicking anywhere on a package card opens WhatsApp with pre-filled message
+    smmModal.querySelectorAll('[data-wa-msg]').forEach(cardEl => {
+      cardEl.addEventListener('click', (e) => {
+        if (e.target.closest('a')) return; // Let anchor tag handle its own click
+        const msg = cardEl.getAttribute('data-wa-msg') || 'Hello HathHunar!';
+        window.open(`https://wa.me/918707270409?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+      });
+    });
+  }
+
+  // 16. Digital Marketing Campaigns (Ad Campaign Setup) Modal (services.html)
+  const dmcCard = document.getElementById('service-card-dmc');
+  const dmcModal = document.getElementById('dmc-packages-modal');
+  const dmcCloseBtn = document.getElementById('dmc-modal-close');
+
+  if (dmcCard && dmcModal) {
+    const openDmcModal = () => {
+      dmcModal.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    };
+
+    const closeDmcModal = () => {
+      dmcModal.style.display = 'none';
+      document.body.style.overflow = '';
+    };
+
+    dmcCard.addEventListener('click', openDmcModal);
+    dmcCard.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openDmcModal();
+      }
+    });
+
+    if (dmcCloseBtn) dmcCloseBtn.addEventListener('click', closeDmcModal);
+    dmcModal.addEventListener('click', (e) => {
+      if (e.target === dmcModal) closeDmcModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && dmcModal.style.display === 'flex') {
+        closeDmcModal();
+      }
+    });
+
+    dmcModal.querySelectorAll('[data-wa-msg]').forEach(cardEl => {
+      cardEl.addEventListener('click', (e) => {
+        if (e.target.closest('a')) return;
+        const msg = cardEl.getAttribute('data-wa-msg') || 'Hello HathHunar!';
+        window.open(`https://wa.me/918707270409?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+      });
+    });
+  }
+
+  // 17. Creative Graphic Designing Rate Card Modal (services.html)
+  const gdCard = document.getElementById('service-card-gd');
+  const gdModal = document.getElementById('gd-packages-modal');
+  const gdCloseBtn = document.getElementById('gd-modal-close');
+
+  if (gdCard && gdModal) {
+    const openGdModal = () => {
+      gdModal.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    };
+
+    const closeGdModal = () => {
+      gdModal.style.display = 'none';
+      document.body.style.overflow = '';
+    };
+
+    gdCard.addEventListener('click', openGdModal);
+    gdCard.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openGdModal();
+      }
+    });
+
+    if (gdCloseBtn) gdCloseBtn.addEventListener('click', closeGdModal);
+    gdModal.addEventListener('click', (e) => {
+      if (e.target === gdModal) closeGdModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && gdModal.style.display === 'flex') {
+        closeGdModal();
+      }
+    });
+
+    gdModal.querySelectorAll('[data-wa-msg]').forEach(itemEl => {
+      itemEl.addEventListener('click', (e) => {
+        if (e.target.closest('a')) return;
+        const msg = itemEl.getAttribute('data-wa-msg') || 'Hello HathHunar!';
+        window.open(`https://wa.me/918707270409?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+      });
+    });
+  }
+
+  // 18. New Startup Business Package Modal (services.html)
+  const startupCard = document.getElementById('service-card-startup');
+  const startupModal = document.getElementById('startup-packages-modal');
+  const startupCloseBtn = document.getElementById('startup-modal-close');
+
+  if (startupCard && startupModal) {
+    const openStartupModal = () => {
+      startupModal.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    };
+
+    const closeStartupModal = () => {
+      startupModal.style.display = 'none';
+      document.body.style.overflow = '';
+    };
+
+    startupCard.addEventListener('click', openStartupModal);
+    startupCard.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openStartupModal();
+      }
+    });
+
+    if (startupCloseBtn) startupCloseBtn.addEventListener('click', closeStartupModal);
+    startupModal.addEventListener('click', (e) => {
+      if (e.target === startupModal) closeStartupModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && startupModal.style.display === 'flex') {
+        closeStartupModal();
+      }
+    });
+
+    startupModal.querySelectorAll('[data-wa-msg]').forEach(itemEl => {
+      itemEl.addEventListener('click', (e) => {
+        if (e.target.closest('a')) return;
+        const msg = itemEl.getAttribute('data-wa-msg') || 'Hello HathHunar!';
+        window.open(`https://wa.me/918707270409?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+      });
+    });
+  }
+
+  // 19. Video Editing Packages Modal (services.html)
+  const videoCard = document.getElementById('service-card-video');
+  const videoModal = document.getElementById('video-packages-modal');
+  const videoCloseBtn = document.getElementById('video-modal-close');
+
+  if (videoCard && videoModal) {
+    const openVideoModal = () => {
+      videoModal.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    };
+
+    const closeVideoModal = () => {
+      videoModal.style.display = 'none';
+      document.body.style.overflow = '';
+    };
+
+    videoCard.addEventListener('click', openVideoModal);
+    videoCard.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openVideoModal();
+      }
+    });
+
+    if (videoCloseBtn) videoCloseBtn.addEventListener('click', closeVideoModal);
+    videoModal.addEventListener('click', (e) => {
+      if (e.target === videoModal) closeVideoModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && videoModal.style.display === 'flex') {
+        closeVideoModal();
+      }
+    });
+
+    videoModal.querySelectorAll('[data-wa-msg]').forEach(itemEl => {
+      itemEl.addEventListener('click', (e) => {
+        if (e.target.closest('a')) return;
+        const msg = itemEl.getAttribute('data-wa-msg') || 'Hello HathHunar!';
+        window.open(`https://wa.me/918707270409?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+      });
+    });
+  }
+
+  // 20. GBP Setup & Management (Google My Business Review Services) Modal (services.html)
+  const gbpCard = document.getElementById('service-card-gbp');
+  const gbpModal = document.getElementById('gbp-packages-modal');
+  const gbpCloseBtn = document.getElementById('gbp-modal-close');
+
+  if (gbpCard && gbpModal) {
+    const openGbpModal = () => {
+      gbpModal.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    };
+
+    const closeGbpModal = () => {
+      gbpModal.style.display = 'none';
+      document.body.style.overflow = '';
+    };
+
+    gbpCard.addEventListener('click', openGbpModal);
+    gbpCard.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openGbpModal();
+      }
+    });
+
+    if (gbpCloseBtn) gbpCloseBtn.addEventListener('click', closeGbpModal);
+    gbpModal.addEventListener('click', (e) => {
+      if (e.target === gbpModal) closeGbpModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && gbpModal.style.display === 'flex') {
+        closeGbpModal();
+      }
+    });
+
+    gbpModal.querySelectorAll('[data-wa-msg]').forEach(itemEl => {
+      itemEl.addEventListener('click', (e) => {
+        if (e.target.closest('a')) return;
+        const msg = itemEl.getAttribute('data-wa-msg') || 'Hello HathHunar!';
+        window.open(`https://wa.me/918707270409?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+      });
+    });
+  }
+
+  // 21. Website Development Plans Modal (services.html)
+  const webCard = document.getElementById('service-card-web');
+  const webModal = document.getElementById('web-packages-modal');
+  const webCloseBtn = document.getElementById('web-modal-close');
+
+  if (webCard && webModal) {
+    const openWebModal = () => {
+      webModal.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    };
+
+    const closeWebModal = () => {
+      webModal.style.display = 'none';
+      document.body.style.overflow = '';
+    };
+
+    webCard.addEventListener('click', openWebModal);
+    webCard.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openWebModal();
+      }
+    });
+
+    if (webCloseBtn) webCloseBtn.addEventListener('click', closeWebModal);
+    webModal.addEventListener('click', (e) => {
+      if (e.target === webModal) closeWebModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && webModal.style.display === 'flex') {
+        closeWebModal();
+      }
+    });
+
+    webModal.querySelectorAll('[data-wa-msg]').forEach(itemEl => {
+      itemEl.addEventListener('click', (e) => {
+        if (e.target.closest('a')) return;
+        const msg = itemEl.getAttribute('data-wa-msg') || 'Hello HathHunar!';
+        window.open(`https://wa.me/918707270409?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+      });
+    });
+  }
+
+  // 22. Logo & Poster Design Modal (services.html)
+  const logoCard = document.getElementById('service-card-logo');
+  const logoModal = document.getElementById('logo-packages-modal');
+  const logoCloseBtn = document.getElementById('logo-modal-close');
+
+  if (logoCard && logoModal) {
+    const openLogoModal = () => {
+      logoModal.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    };
+
+    const closeLogoModal = () => {
+      logoModal.style.display = 'none';
+      document.body.style.overflow = '';
+    };
+
+    logoCard.addEventListener('click', openLogoModal);
+    logoCard.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openLogoModal();
+      }
+    });
+
+    if (logoCloseBtn) logoCloseBtn.addEventListener('click', closeLogoModal);
+    logoModal.addEventListener('click', (e) => {
+      if (e.target === logoModal) closeLogoModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && logoModal.style.display === 'flex') {
+        closeLogoModal();
+      }
+    });
+
+    logoModal.querySelectorAll('[data-wa-msg]').forEach(itemEl => {
+      itemEl.addEventListener('click', (e) => {
+        if (e.target.closest('a')) return;
+        const msg = itemEl.getAttribute('data-wa-msg') || 'Hello HathHunar!';
+        window.open(`https://wa.me/918707270409?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+      });
+    });
+  }
 });
 
 

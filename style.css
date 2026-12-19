@@ -2646,4 +2646,533 @@ textarea.form-input {
   }
 }
 
+/* ── SOCIAL MEDIA MANAGEMENT & ORGANIC PACKAGES (Photoshop Poster Style) ── */
+.service-click-cta {
+  margin-top: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #be123c;
+  background: rgba(225, 29, 72, 0.08);
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(225, 29, 72, 0.25);
+  transition: var(--transition-fast);
+}
+
+#service-card-smm:hover .service-click-cta {
+  background: #be123c;
+  color: #ffffff;
+}
+
+.smm-modal-container {
+  width: 100%;
+  max-width: 1080px;
+  margin: 16px auto;
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 28px 70px rgba(15, 23, 42, 0.35);
+  border: 1px solid #e2e8f0;
+}
+
+.smm-poster-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #be123c 100%);
+  border-radius: 16px;
+  padding: 22px 24px;
+  margin-bottom: 18px;
+  color: #ffffff;
+  position: relative;
+  overflow: hidden;
+}
+
+.smm-offer-pill {
+  display: inline-block;
+  background: #fde047;
+  color: #0f172a;
+  font-weight: 800;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+  box-shadow: 0 3px 10px rgba(253, 224, 71, 0.4);
+}
+
+.smm-poster-title {
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 4px;
+}
+
+.smm-poster-subtitle {
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.smm-tabs-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.smm-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 18px;
+  border-radius: 14px;
+  border: 2px solid #e2e8f0;
+  background: #f8fafc;
+  color: var(--text-primary);
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.smm-tab-btn:hover {
+  border-color: #be123c;
+  color: #be123c;
+}
+
+.smm-tab-btn.active {
+  background: linear-gradient(135deg, #be123c 0%, #e11d48 100%);
+  border-color: #be123c;
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(190, 18, 60, 0.25);
+}
+
+.smm-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.smm-plan-card {
+  position: relative;
+  border-radius: 18px;
+  padding: 22px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  border: 2px solid #e2e8f0;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+}
+
+.smm-plan-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 36px rgba(15, 23, 42, 0.14);
+}
+
+.smm-plan-standard {
+  border-color: #be123c;
+  background: linear-gradient(180deg, #fff1f2 0%, #ffffff 45%, #f8fafc 100%);
+}
+
+.smm-plan-premium {
+  border-color: #1e3a8a;
+  background: linear-gradient(180deg, #eff6ff 0%, #ffffff 45%, #f8fafc 100%);
+}
+
+.smm-popular-tag {
+  position: absolute;
+  top: -11px;
+  right: 16px;
+  background: #fde047;
+  color: #0f172a;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid #eab308;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+}
+
+.smm-plan-ribbon {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 5px 16px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  background: #1e3a8a;
+  margin-bottom: 10px;
+}
+
+.smm-plan-standard .smm-plan-ribbon {
+  background: linear-gradient(135deg, #be123c, #e11d48);
+}
+
+.smm-plan-premium .smm-plan-ribbon {
+  background: linear-gradient(135deg, #0f172a, #1e3a8a);
+}
+
+.smm-plan-price {
+  font-family: var(--font-heading);
+  font-size: 2.15rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 2px dashed #cbd5e1;
+}
+
+.smm-plan-price span {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.smm-feature-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+  flex: 1;
+}
+
+.smm-feature-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.86rem;
+  color: #1e293b;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.smm-check {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #e11d48;
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.smm-wa-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  color: #ffffff !important;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
+  transition: var(--transition-fast);
+}
+
+.smm-wa-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(22, 163, 74, 0.36);
+}
+
+/* Organic Advertising Poster Card */
+.smm-organic-poster {
+  background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 55%, #fff1f2 100%);
+  border: 2px solid #1e3a8a;
+  border-radius: 18px;
+  padding: 24px;
+  cursor: pointer;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.1);
+}
+
+.smm-organic-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-bottom: 18px;
+  margin-bottom: 18px;
+  border-bottom: 2px dashed #cbd5e1;
+}
+
+.smm-organic-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.smm-pill-pink {
+  background: #e11d48;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 5px 14px;
+  border-radius: 999px;
+}
+
+.smm-pill-navy {
+  background: #1e3a8a;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 5px 14px;
+  border-radius: 999px;
+}
+
+.smm-organic-heading {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.smm-organic-price-box {
+  background: linear-gradient(135deg, #0f172a, #1e3a8a);
+  color: #ffffff;
+  padding: 12px 22px;
+  border-radius: 14px;
+  text-align: center;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
+}
+
+.smm-organic-price {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: #fde047;
+  line-height: 1.1;
+}
+
+.smm-organic-per {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.85);
+  font-weight: 600;
+}
+
+.smm-organic-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.smm-meta-note {
+  background: #ffffff;
+  border: 1px dashed #1e3a8a;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 0.9rem;
+  color: #0f172a;
+  line-height: 1.5;
+}
+
+.smm-free-banner {
+  margin-top: 20px;
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #be123c 100%);
+  border-radius: 14px;
+  padding: 16px 20px;
+  color: #ffffff;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.smm-free-text {
+  font-size: 0.98rem;
+}
+
+.smm-free-badge {
+  display: inline-block;
+  background: #fde047;
+  color: #be123c;
+  font-weight: 800;
+  padding: 2px 10px;
+  border-radius: 6px;
+  margin-left: 4px;
+}
+
+.smm-wa-strip {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.88rem;
+  background: #fde047;
+  color: #0f172a;
+  font-weight: 800;
+  padding: 8px 14px;
+  border-radius: 999px;
+}
+
+.smm-wa-strip a {
+  color: #be123c;
+  text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+  .smm-cards-grid {
+    grid-template-columns: 1fr;
+  }
+  .smm-tabs-bar {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 640px) {
+  .smm-modal-container {
+    padding: 14px;
+    margin: 8px auto;
+  }
+  .smm-poster-header {
+    padding: 16px;
+  }
+  .smm-poster-title {
+    font-size: 1.2rem;
+  }
+  .smm-tabs-bar {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .smm-organic-cols {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .smm-organic-poster {
+    padding: 16px;
+  }
+}
+
+/* Creative Graphic Design Rate Card Styles */
+.gd-section-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 18px 20px;
+}
+
+.gd-section-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #1e3a8a;
+  margin-bottom: 12px;
+  border-bottom: 2px solid rgba(30, 58, 138, 0.14);
+  padding-bottom: 6px;
+}
+
+.gd-price-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 20px;
+}
+
+.gd-price-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  color: #0f172a;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.gd-price-row:hover {
+  border-color: #be123c;
+  background: #fff1f2;
+}
+
+.gd-price-row strong {
+  color: #be123c;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.gd-two-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.gd-sub-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gd-sub-heading {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #d97706;
+  margin-bottom: 2px;
+}
+
+.gd-festival-box {
+  margin-top: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  background: linear-gradient(135deg, #fff1f2 0%, #fefce8 100%);
+  border: 2px solid #be123c;
+  border-radius: 16px;
+  padding: 16px 20px;
+  cursor: pointer;
+}
+
+.gd-festival-price-badge {
+  background: linear-gradient(135deg, #9f1239, #e11d48);
+  color: #ffffff;
+  padding: 10px 20px;
+  border-radius: 12px;
+  text-align: center;
+  box-shadow: 0 6px 16px rgba(190, 18, 60, 0.25);
+}
+
+.gd-festival-price-badge span {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+
+.gd-festival-price-badge strong {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #fde047;
+}
+
+@media (max-width: 720px) {
+  .gd-price-grid,
+  .gd-two-cols {
+    grid-template-columns: 1fr;
+  }
+}
+
 
